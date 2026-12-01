@@ -66,7 +66,8 @@ constexpr const char* kLfoShapes = "Sine,Triangle,Saw Up,Saw Down,Square,S&H,Smo
 constexpr const char* kSources = "None,LFO 1,LFO 2,LFO 3,LFO 4,Filter Env,Mod Env,Amp Env,Velocity,Note";
 constexpr const char* kDests = "None,Pitch,OSC A Pitch,OSC B Pitch,OSC C Pitch,OSC A Level,OSC B Level,OSC C Level,"
                                "OSC A Shape,OSC B Shape,OSC C Shape,OSC A PM,OSC B PM,OSC C PM,Cutoff A,Resonance A,"
-                               "Cutoff B,Drive,Detune,Noise,Sub,Width,Amp,OSC A WT Pos,OSC B WT Pos,OSC C WT Pos";
+                               "Cutoff B,Drive,Detune,Noise,Sub,Width,Amp,OSC A WT Pos,OSC B WT Pos,OSC C WT Pos,"
+                               "LFO 1 Depth,LFO 2 Depth,LFO 3 Depth,LFO 4 Depth";
 
 std::vector<AdvancedParam> makeParams()
 {
@@ -168,6 +169,16 @@ std::vector<AdvancedParam> makeParams()
         list.push_back(bo(id + "Retrig", name + "Retrigger",
                           [l](const S& s) { return s.advLfo[static_cast<size_t>(l)].retrigger ? 1.0f : 0.0f; },
                           [l](S& s, float v) { s.advLfo[static_cast<size_t>(l)].retrigger = v >= 0.5f; }));
+        // 2026-12-01: new ids (no older choice list grows): one-shot envelope mode, dotted sync, triangle peak
+        list.push_back(bo(id + "Env", name + "Envelope Mode",
+                          [l](const S& s) { return s.advLfo[static_cast<size_t>(l)].envMode ? 1.0f : 0.0f; },
+                          [l](S& s, float v) { s.advLfo[static_cast<size_t>(l)].envMode = v >= 0.5f; }));
+        list.push_back(bo(id + "Dot", name + "Dotted",
+                          [l](const S& s) { return s.advLfo[static_cast<size_t>(l)].dotted ? 1.0f : 0.0f; },
+                          [l](S& s, float v) { s.advLfo[static_cast<size_t>(l)].dotted = v >= 0.5f; }));
+        list.push_back(fl(id + "Peak", name + "Peak", 0.01f, 0.99f, 0.5f, 0.001f, "",
+                          [l](const S& s) { return s.advLfo[static_cast<size_t>(l)].peak; },
+                          [l](S& s, float v) { s.advLfo[static_cast<size_t>(l)].peak = v; }));
     }
     for (int m = 0; m < 8; ++m)
     {
@@ -185,6 +196,9 @@ std::vector<AdvancedParam> makeParams()
     list.push_back(ch("advFxDrvModel", "FX Drive Model", "Off,Classic,Tape,Tube,Iron,Germanium,Vinyl", ADV_I(advFxDriveModel)));
     list.push_back(fl("advFxDrv", "FX Drive", 0, 36, 0, 0.1f, "dB", ADV_F(advFxDriveDb)));
     list.push_back(fl("advFxDrvMix", "FX Drive Mix", 0, 1, 0, 0.01f, "", ADV_F(advFxDriveMix)));
+    list.push_back(ch("advFxShape", "FX Shaper", "Off,Hard Clip,Sine Fold,Rectify", ADV_I(advFxShape)));
+    list.push_back(fl("advFxShapeDrv", "FX Shaper Drive", 0, 36, 0, 0.1f, "dB", ADV_F(advFxShapeDb)));
+    list.push_back(fl("advFxShapeMix", "FX Shaper Mix", 0, 1, 0, 0.01f, "", ADV_F(advFxShapeMix)));
     list.push_back(fl("advMb", "Multiband", 0, 1, 0, 0.01f, "", ADV_F(advMultiband)));
     list.push_back(fl("advMbTime", "Multiband Time", 2, 300, 30, 0, "ms", ADV_F(advMultibandMs)));
     list.push_back(fl("advChoMix", "Chorus Mix", 0, 1, 0, 0.01f, "", ADV_F(advChorusMix)));

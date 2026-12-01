@@ -19,9 +19,11 @@ namespace bbg::adv
 //   NOISE           stereo white into the mids' filter
 //   -> DRIVE (tanh, peak kept) -> FILTER A (LP12 / LP24 / HP12 / BP, key, env) -> FILTER B (series / parallel)
 //   -> WIDTH (M / S) -> AMP ENV (ADSR; its release is the voice's fade)
-//   MOD             ENV 2 (filter), ENV 3 (mod), 4 LFOs (sine .. smooth random, free / tempo sync), velocity, note,
-//                   8 matrix slots into pitch, levels, shapes, PM, cutoffs, resonance, drive, detune, width, amp
-//   MID FX (engine) HamloMag saturator -> Low Cut -> 3-band up / down compressor (OTT-like) -> chorus
+//   MOD             ENV 2 (filter), ENV 3 (mod), 4 LFOs (sine .. smooth random, free / tempo sync, dotted, envelope
+//                   mode = one cycle per note, triangle peak), velocity, note, 8 matrix slots into pitch, levels,
+//                   shapes, PM, cutoffs, resonance, drive, detune, width, amp, wavetable position, LFO depth
+//   MID FX (engine) HamloMag saturator -> hard shaper (clip / fold / rectify, ADAA) -> Low Cut -> 3-band up / down
+//                   compressor (OTT-like) -> chorus
 //
 // Bass only: one voice sounds (the engine keeps Classic's mono note lifecycle); no allocation while rendering.
 struct Env
@@ -37,9 +39,10 @@ struct Env
 
 struct Lfo
 {
-    double phase = 0.0, held = 0.0, from = 0.0, to = 0.0;
+    double phase = 0.0, held = 0.0, from = 0.0, to = 0.0, last = 0.0;
+    bool done = false; // Envelope Mode: the one cycle has run, the LFO holds `last`
     std::uint32_t seed = 0x2545f491u;
-    double tick(int shape, double dt) noexcept;
+    double tick(const BassSettings::AdvLfo& settings, double dt) noexcept;
     double random() noexcept;
 };
 
@@ -121,6 +124,8 @@ private:
     };
     double sampleRate = 48000.0;
     BassSaturator satL, satR;
+    // the hard shaper (advFxShape): per channel the last input (first-order ADAA) and a DC blocker (Rectify)
+    std::array<double, 2> shapeX1 {}, dcX1 {}, dcY1 {};
     std::array<std::array<Stage, 2>, 2> lowCut {};               // [channel][stage]
     std::array<std::array<Stage, 8>, 2> bands {};                // [channel][LR4 crossovers]
     std::array<double, 3> bandEnv {}, bandGain { 1.0, 1.0, 1.0 }, bandStep {};

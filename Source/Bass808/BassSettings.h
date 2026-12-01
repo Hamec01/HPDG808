@@ -123,7 +123,11 @@ struct BassSettings
     enum AdvModDest { DestNone = 0, DestPitch, DestOscAPitch, DestOscBPitch, DestOscCPitch, DestOscALevel, DestOscBLevel,
                       DestOscCLevel, DestOscAShape, DestOscBShape, DestOscCShape, DestOscAPm, DestOscBPm, DestOscCPm,
                       DestCutoffA, DestResoA, DestCutoffB, DestDrive, DestDetune, DestNoise, DestSub, DestWidth, DestAmp,
-                      DestOscAWt, DestOscBWt, DestOscCWt, NumModDests }; // append only: saved slots hold the numbers
+                      DestOscAWt, DestOscBWt, DestOscCWt,
+                      // 2026-12-01 (Jump-Up research): the depth of an LFO, x (1 + amount * source), 0 .. 2. An
+                      // envelope at -1 grows the wobble over the note (the Taxman pitch-bend wobble).
+                      DestLfo1Depth, DestLfo2Depth, DestLfo3Depth, DestLfo4Depth,
+                      NumModDests }; // append only: saved slots hold the numbers
     struct AdvOsc
     {
         bool on = false;
@@ -155,6 +159,11 @@ struct BassSettings
         float rateHz = 2.0f;
         int sync = 0;             // as lfoSync: 0 free, then 1/1 1/2 1/4 1/8 1/16 1/4T 1/8T 1/16T
         bool retrigger = true;
+        // 2026-12-01 (Jump-Up research; the defaults keep every older sound as it was)
+        bool envMode = false;     // one cycle from the note, then it holds its end (an LFO-drawn envelope: the "womp")
+        bool dotted = false;      // a synced cycle 1.5 x as long (1/8 -> 1/8D)
+        float peak = 0.5f;        // Triangle: where the peak sits in the cycle (0.5 the plain triangle; 0.2 a fast
+                                  // rise and a slow fall)
     };
     struct AdvMod
     {
@@ -186,6 +195,10 @@ struct BassSettings
     // mid FX (after the voices, stereo)
     int advFxDriveModel = 0;      // the saturator's models (0 off)
     float advFxDriveDb = 0.0f, advFxDriveMix = 1.0f;
+    // the hard shaper after the saturator (2026-12-01): 0 off, 1 hard clip, 2 sine fold, 3 rectify; anti-aliased
+    // (first-order ADAA). The tutorials' "hard distortion after an aggressive low-pass" (DNB_JUMP_UP_TUTORIALS.md).
+    int advFxShape = 0;
+    float advFxShapeDb = 0.0f, advFxShapeMix = 1.0f;
     float advMultiband = 0.0f;    // 0 .. 1: three bands, each pressed down above and lifted below its target (OTT-like)
     float advMultibandMs = 30.0f;
     float advChorusMix = 0.0f, advChorusRateHz = 0.6f, advChorusDepth = 0.5f;

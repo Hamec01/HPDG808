@@ -72,14 +72,17 @@ public:
         }));
         {
             std::vector<Page::Group> groups;
-            static const char* lfoIds[4][4] { { "advLfo1Shape", "advLfo1Rate", "advLfo1Sync", "advLfo1Retrig" },
-                                              { "advLfo2Shape", "advLfo2Rate", "advLfo2Sync", "advLfo2Retrig" },
-                                              { "advLfo3Shape", "advLfo3Rate", "advLfo3Sync", "advLfo3Retrig" },
-                                              { "advLfo4Shape", "advLfo4Rate", "advLfo4Sync", "advLfo4Retrig" } };
+            static const char* lfoIds[4][7] {
+                { "advLfo1Shape", "advLfo1Rate", "advLfo1Sync", "advLfo1Retrig", "advLfo1Env", "advLfo1Dot", "advLfo1Peak" },
+                { "advLfo2Shape", "advLfo2Rate", "advLfo2Sync", "advLfo2Retrig", "advLfo2Env", "advLfo2Dot", "advLfo2Peak" },
+                { "advLfo3Shape", "advLfo3Rate", "advLfo3Sync", "advLfo3Retrig", "advLfo3Env", "advLfo3Dot", "advLfo3Peak" },
+                { "advLfo4Shape", "advLfo4Rate", "advLfo4Sync", "advLfo4Retrig", "advLfo4Env", "advLfo4Dot", "advLfo4Peak" } };
             static const char* lfoTitles[4] { "LFO 1", "LFO 2", "LFO 3", "LFO 4" };
             for (int l = 0; l < 4; ++l)
                 groups.push_back({ lfoTitles[l], 2, { { Item::Combo, lfoIds[l][0], "Shape" }, { Item::Knob, lfoIds[l][1], "Rate" },
-                                                      { Item::Combo, lfoIds[l][2], "Sync" }, { Item::Toggle, lfoIds[l][3], "RETRIG" } } });
+                                                      { Item::Combo, lfoIds[l][2], "Sync" }, { Item::Toggle, lfoIds[l][3], "RETRIG" },
+                                                      { Item::Toggle, lfoIds[l][4], "ENV" }, { Item::Toggle, lfoIds[l][5], "DOT" },
+                                                      { Item::Knob, lfoIds[l][6], "Peak" } } });
             pages.push_back(std::make_unique<Page>(state, std::move(groups)));
         }
         static const char* modIds[8][3] { { "advMod1Src", "advMod1Dst", "advMod1Amt" }, { "advMod2Src", "advMod2Dst", "advMod2Amt" },
@@ -98,6 +101,8 @@ public:
         pages.push_back(std::make_unique<Page>(state, std::vector<Page::Group> {
             { "DRIVE (HAMLOMAG)", 2, { { Item::Combo, "advFxDrvModel", "Model" }, { Item::Knob, "advFxDrv", "Drive" },
                                        { Item::Knob, "advFxDrvMix", "Mix" } } },
+            { "SHAPER", 2, { { Item::Combo, "advFxShape", "Type" }, { Item::Knob, "advFxShapeDrv", "Drive" },
+                             { Item::Knob, "advFxShapeMix", "Mix" } } },
             { "MULTIBAND", 2, { { Item::Knob, "advMb", "Amount" }, { Item::Knob, "advMbTime", "Time" } } },
             { "CHORUS", 2, { { Item::Knob, "advChoMix", "Mix" }, { Item::Knob, "advChoRate", "Rate" }, { Item::Knob, "advChoDepth", "Depth" } } },
             { "MIDS", 2, { { Item::Knob, "advWidth", "Width" }, { Item::Knob, "advMonoHz", "Mono Below" }, { Item::Knob, "advMidLevel", "Level" },
