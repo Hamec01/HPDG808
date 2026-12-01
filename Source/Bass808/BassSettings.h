@@ -199,6 +199,8 @@ struct BassSettings
     // (first-order ADAA). The tutorials' "hard distortion after an aggressive low-pass" (DNB_JUMP_UP_TUTORIALS.md).
     int advFxShape = 0;
     float advFxShapeDb = 0.0f, advFxShapeMix = 1.0f;
+    // the mids' level after all of their FX (a level that the shaper's ceiling and the multiband's targets do not undo)
+    float advFxOutDb = 0.0f;
     float advMultiband = 0.0f;    // 0 .. 1: three bands, each pressed down above and lifted below its target (OTT-like)
     float advMultibandMs = 30.0f;
     float advChorusMix = 0.0f, advChorusRateHz = 0.6f, advChorusDepth = 0.5f;

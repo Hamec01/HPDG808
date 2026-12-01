@@ -106,7 +106,7 @@ public:
             { "MULTIBAND", 2, { { Item::Knob, "advMb", "Amount" }, { Item::Knob, "advMbTime", "Time" } } },
             { "CHORUS", 2, { { Item::Knob, "advChoMix", "Mix" }, { Item::Knob, "advChoRate", "Rate" }, { Item::Knob, "advChoDepth", "Depth" } } },
             { "MIDS", 2, { { Item::Knob, "advWidth", "Width" }, { Item::Knob, "advMonoHz", "Mono Below" }, { Item::Knob, "advMidLevel", "Level" },
-                           { Item::Knob, "lowCut", "Low Cut" }, { Item::Toggle, "mLimit", "LIMIT" } } },
+                           { Item::Knob, "lowCut", "Low Cut" }, { Item::Knob, "advFxOut", "FX Out" }, { Item::Toggle, "mLimit", "LIMIT" } } },
         }));
         static const char* names[] { "OSC A", "OSC B", "OSC C", "SUB / FILTER", "ENVELOPES", "LFO", "MOD 1-4", "MOD 5-8", "FX" };
         for (size_t i = 0; i < pages.size(); ++i)

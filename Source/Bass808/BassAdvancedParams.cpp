@@ -199,6 +199,7 @@ std::vector<AdvancedParam> makeParams()
     list.push_back(ch("advFxShape", "FX Shaper", "Off,Hard Clip,Sine Fold,Rectify", ADV_I(advFxShape)));
     list.push_back(fl("advFxShapeDrv", "FX Shaper Drive", 0, 36, 0, 0.1f, "dB", ADV_F(advFxShapeDb)));
     list.push_back(fl("advFxShapeMix", "FX Shaper Mix", 0, 1, 0, 0.01f, "", ADV_F(advFxShapeMix)));
+    list.push_back(fl("advFxOut", "FX Output", -36, 24, 0, 0.1f, "dB", ADV_F(advFxOutDb)));
     list.push_back(fl("advMb", "Multiband", 0, 1, 0, 0.01f, "", ADV_F(advMultiband)));
     list.push_back(fl("advMbTime", "Multiband Time", 2, 300, 30, 0, "ms", ADV_F(advMultibandMs)));
     list.push_back(fl("advChoMix", "Chorus Mix", 0, 1, 0, 0.01f, "", ADV_F(advChorusMix)));

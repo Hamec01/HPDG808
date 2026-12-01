@@ -514,24 +514,44 @@ def main():
     ref_m = {n: measure(os.path.join(work, 'ref', n + '.wav'), parse_phrase(p), bpm, held,
                         next(g for g, ns in groups.items() if n in ns)) for n, _, p in refs}
     target = {g: float(np.median([ref_m[n]['rms'] for n in ns if n in ref_m])) for g, ns in groups.items()}
+    if style == 'jumpup':
+        # Jump-Up's hook leads (maintainer 2026-12-01: "nothing changed" - in HPDG the Dancefloor-level mids sat 16 dB
+        # under the sub, -33 vs -17 dB RMS): the mids ~3 dB and the stabs ~5 dB under the sub group's level; peaks
+        # still capped at -1 dBFS below
+        target['mid'], target['stab'] = target['sub'] - 3.0, target['sub'] - 5.0
     print('level targets:', {g: round(v, 2) for g, v in target.items()})
 
     def group(kind):
         return 'all' if style == 'liquid' else ('sub' if kind in ('sub', 'held', 'short') else kind)
 
     # 2 raw renders, gains
-    render(exe, os.path.join(work, 'raw'), [(n, kv(dict(s, gainDb=0)), p) for n, _, p, _, s in recipes], bpm)
+    # Jump-Up mids / stabs take their level as FX Output (after the shaper's ceiling and the multiband's targets, which
+    # would undo a gain in front of them); everything else as gainDb
+    post = lambda kind: style == 'jumpup' and kind in ('mid', 'stab')
+    level = lambda s, kind, g: dict(s, gainDb=0, advFxOut=g) if post(kind) else dict(s, gainDb=g)
+    render(exe, os.path.join(work, 'raw'), [(n, kv(level(s, k, 0)), p) for n, _, p, k, s in recipes], bpm)
     gains = {}
     for n, rid, p, kind, s in recipes:
         m = measure(os.path.join(work, 'raw', n + '.wav'), parse_phrase(p), bpm, held, kind)
         g = target[group(kind)] - m['rms']
-        if m['peak'] + g > -1.0:
+        if m['peak'] + g > -1.2:
             print(f'  {rid}: peak would be {m["peak"] + g:.1f} dBFS at the target level: lowered')
-            g = -1.0 - m['peak']
+            g = -1.2 - m['peak']
         gains[n] = round(g, 3)
-    # 3 final renders, report
-    final = [(n, kv(dict(s, gainDb=gains[n])), p) for n, _, p, _, s in recipes]
-    render(exe, os.path.join(work, 'final'), final, bpm)
+    # 3 final renders, report. The renders are integer WAVs: a raw peak over 0 dBFS reads as 0.00 (clipped), so the
+    # gain above can still be too high; lower and render again while a peak sits over -1 dBFS (at most 4 times)
+    for attempt in range(5):
+        final = [(n, kv(level(s, k, gains[n])), p) for n, _, p, k, s in recipes]
+        render(exe, os.path.join(work, 'final'), final, bpm)
+        hot = []
+        for n, rid, p, kind, s in recipes:
+            pk = measure(os.path.join(work, 'final', n + '.wav'), parse_phrase(p), bpm, held, kind)['peak']
+            if pk > -1.0:
+                hot.append(rid)
+                gains[n] = round(gains[n] - (pk + 1.2) - (3.0 if pk > -0.05 else 0.0), 3)
+        if not hot or attempt == 4:
+            break
+        print(f'  over -1 dBFS after levelling: {", ".join(hot)}: lowered, rendered again')
     head = 'id\tname\tkind\tgainDb\trms\tpeak\tmid_db\tf0c\tbeat\thold\tcentroid\tflat\tside(<120,-500,-2k,>2k)\tmove_db@Hz\tdist\tverdict'
     lines, rows = [head], {}
 

@@ -670,5 +670,15 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
             right[i] = static_cast<float>(m - x);
         }
     }
+    if (std::abs(s.advFxOutDb) > 0.001f)
+    {
+        // FX Output: the mids' level after every FX (2026-12-01)
+        const auto g = static_cast<float>(dbToGain(juce::jlimit(-36.0, 24.0, static_cast<double>(s.advFxOutDb))));
+        for (int i = 0; i < n; ++i)
+        {
+            left[i] *= g;
+            right[i] *= g;
+        }
+    }
 }
 } // namespace bbg::adv
