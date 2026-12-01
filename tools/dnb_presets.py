@@ -295,6 +295,47 @@ def jumpup_row(s):
     return r
 
 
+# ---- 2026-12-01, round 2: Mid Bass A sounds after five production tutorials (HPDG docs/audit/DNB_JUMP_UP_TUTORIALS.md),
+# built on the Advanced additions of the same day (LFO Envelope Mode / Dotted / Peak, LFO Depth targets, FX Shaper).
+# Mids: no sub (Sub808 is the sub), low cut, mono low-mid, Retrigger; F2 (MIDI 41) is the hook's register.
+_JU_MID = dict(_ADV, mode=0, advSubOn=0, masterLimit=0, advOscAOn=1, advOscAOct=0, advOscAUnison=1, advOscBOn=0, advOscCOn=0,
+               lowCutHz=110, advMonoHz=160, advWidth=0.7, advAmpA=2, advAmpD=400, advAmpS=1, advAmpR=40)
+JUMPUP_ROUND2 = [
+    # W01 womp (Inverse Audio / Amplify): saw + a vowel wavetable an octave up that phase-modulates it; LP24; LFO 1 drawn as an
+    # envelope (one 1/4 cycle per note, peak at 0.22: a fast rise, a slow fall) on both levels and the cutoff; hard clip after
+    ('Jump-Up - Mid Womp', 'JU-W01', JU_MID_PHRASE, 'mid',
+     dict(_JU_MID, advOscAWave=2, advOscALevel=-14, advOscAPmFrom=1, advOscAPm=0.15,
+          advOscBOn=1, advOscBWave=5, advOscBTable=6, advOscBWtPos=0.45, advOscBOct=1, advOscBLevel=-18, advOscBAudible=1,
+          advFltAType=1, advCutA=420, advResA=0.22, advKeyA=0.3,
+          advLfo1Shape=1, advLfo1Sync=3, advLfo1Env=1, advLfo1Peak=0.22, advLfo1Retrig=1,
+          advMod1Src=1, advMod1Dst=5, advMod1Amt=0.4, advMod2Src=1, advMod2Dst=6, advMod2Amt=0.4,
+          advMod3Src=1, advMod3Dst=14, advMod3Amt=0.45,
+          advFxShape=1, advFxShapeDrv=12, advFxShapeMix=0.65, advMb=0.45, advMbTime=40, advChoMix=0.12)),
+    # W02 square wub (STRANJAH, the G-Dub / Taxman era): square + square an octave up, LP24 low and a little resonant, the
+    # filter envelope opens slowly and closes (attack 90 ms, no sustain): the "wub"; a touch of tube
+    ('Jump-Up - Mid Square Wub', 'JU-W02', JU_MID_PHRASE, 'mid',
+     dict(_JU_MID, advOscAWave=3, advOscALevel=-12, advOscBOn=1, advOscBWave=3, advOscBOct=1, advOscBLevel=-17,
+          advFltAType=1, advCutA=300, advResA=0.32, advEnvA=2.6, advFenvA=90, advFenvD=240, advFenvS=0, advFenvR=60,
+          advFxDrvModel=3, advFxDrv=6, advFxDrvMix=0.15, advAmpA=3, advAmpR=45)),
+    # W03 pitch-bend wobble (STRANJAH: the Taxman sound): one square, LP24; the mod env bends the note down from +7 st in
+    # ~150 ms; a 1/8 sine wobble on the cutoff whose depth grows over the note (filter env at -1 on LFO 1 Depth); some fold
+    ('Jump-Up - Mid Pitch Wobble', 'JU-W03', JU_MID_PHRASE, 'mid',
+     dict(_JU_MID, advOscAWave=3, advOscALevel=-11, advFltAType=1, advCutA=380, advResA=0.3,
+          advMenvA=1, advMenvD=150, advMenvS=0, advMenvR=40, advMod1Src=6, advMod1Dst=2, advMod1Amt=0.29,
+          advLfo1Shape=0, advLfo1Sync=4, advLfo1Retrig=1, advMod2Src=1, advMod2Dst=14, advMod2Amt=0.45,
+          advFenvA=1, advFenvD=700, advFenvS=0, advFenvR=60, advMod3Src=5, advMod3Dst=26, advMod3Amt=-1,
+          advFxShape=2, advFxShapeDrv=6, advFxShapeMix=0.3)),
+    # W04 fifth roller (DNB Academy, Sonance Sounds): saw + saw a fifth up, LP12 with a retriggered 1/8 one-way LFO on the
+    # cutoff, a short pitch drop at each attack (2 st in ~40 ms), hard clip and multiband for the grit
+    ('Jump-Up - Mid Fifth Roller', 'JU-W04', JU_MID_PHRASE, 'mid',
+     dict(_JU_MID, advOscAWave=2, advOscALevel=-13, advOscBOn=1, advOscBWave=2, advOscBSemi=7, advOscBLevel=-16,
+          advFltAType=0, advCutA=520, advResA=0.18, advKeyA=0.3,
+          advLfo1Shape=3, advLfo1Sync=4, advLfo1Retrig=1, advMod1Src=1, advMod1Dst=14, advMod1Amt=0.35,
+          advMenvA=1, advMenvD=40, advMenvS=0, advMenvR=30, advMod2Src=6, advMod2Dst=1, advMod2Amt=0.083,
+          advFxShape=1, advFxShapeDrv=14, advFxShapeMix=0.55, advMb=0.4, advMbTime=35)),
+]
+
+
 def jumpup_recipes(ids=None):
     presets = json.load(open(JU_JSON, encoding='utf-8'))['presets']
     out = []
@@ -454,7 +495,10 @@ def main():
     bpm, held = cfg['bpm'], cfg['held']
     if style == 'jumpup':  # --ids JU-S01,JU-A01 (default: the pilot six); --ids all: the 18
         ids = a[a.index('--ids') + 1] if '--ids' in a else ','.join(JU_PILOT)
-        recipes = jumpup_recipes(None if ids == 'all' else ids.split(','))
+        if ids == 'round2':  # the tutorial-based mids (JUMPUP_ROUND2)
+            recipes = JUMPUP_ROUND2
+        else:
+            recipes = jumpup_recipes(None if ids == 'all' else ids.split(','))
     else:
         recipes = LIQUID if style == 'liquid' else DANCEFLOOR
     ref_profile = json.load(open(refs_path))['mean'] if refs_path else None
