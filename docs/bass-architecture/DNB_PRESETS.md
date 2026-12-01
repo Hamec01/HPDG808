@@ -146,3 +146,37 @@ the lane's < > keys.
   - The plugin: `build/dancefloor/HPDG808_artefacts/Release/VST3/HPDG 808.vst3` (not installed).
 - **Not run.** 44.1 / 96 kHz, other block sizes and the MIDI sweep. The L07 / L11 free-LFO phase across notes was not
   inspected.
+
+## Jump-Up pilot: JU-S01, A01, A02, A05, B01, B02 (2026-12-01, branch research/jump-up)
+
+The recipes are the maintainer's brief (`tools/jumpup_recipes.json`, schema `hpdg.jumpup.research-recipes.v1`: typed
+BassSettings proposals, not importable states). `dnb_presets.py --style jumpup [--ids JU-S01,... | all]` converts each
+field into the bank's keys from a clean explicit Advanced state (`jumpup_row`: every oscillator, envelope, LFO, mod
+slot and master field written; PM From -1 -> 0 "None", 1 -> OSC B, 2 -> OSC C), renders it, measures it, levels it and
+appends the row. Pilot first (the brief, section 13); the other 12 recipes wait for listening.
+
+- **Phrases**, 174 BPM, F minor. Sub: F1 / Ab1 / Eb1 with re-attacks, F1 held a bar. Mids / stabs (MIDI = sub + 12):
+  16th, 8th, dotted 8th and quarter gates (the hook's), F2 held two beats for the pitch check.
+- **Level**: the released Dancefloor subs / mids / stabs, each group rendered on the Jump-Up phrase of its kind.
+- **HPDG**: Mid Bass A plays Donk / Vowel Talk / Foghorn (`ju_donk` / `ju_talk` / `ju_foghorn`), Mid Bass B Laser /
+  Metallic (`ju_laser` / `ju_metallic`); Sub Pure joins the Jump-Up Sub808 rotation (the Mid / Stab rows are kept out
+  of it).
+
+| ID | Name | Kind | gain dB | rms | peak | mid_db | f0 c | centroid | flat | side (<120 / -500 / -2k / >2k) | verdict |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| S01 | Sub Pure | sub | -5.9 | -12.7 | -5.3 | -32.9 | 0.6 | 158 | .022 | mono | ok |
+| A01 | Mid PM Donk | mid | +1.9 | -29.7 | -13.3 | 5.9 | 0.0 | 320 | .009 | mono | ok |
+| A02 | Mid Vowel Talk | mid | +8.0 | -31.7 | -9.0 | 11.2 | 3.0 | 1217 | .348 | mono | ok |
+| A05 | Mid Foghorn | mid | -4.5 | -29.6 | -14.3 | 7.6 | 7.2 | 263 | .010 | -40 / -20 / -17 / -18 | ok |
+| B01 | Stab Laser | stab | +2.3 | -32.2 | -10.7 | 39.3 | 0.0 | 400 | .159 | mono | ok |
+| B02 | Stab Metallic | stab | -0.1 | -32.1 | -12.3 | 33.9 | 1.2 | 495 | .027 | mono | ok |
+
+Group targets: sub -12.76, mid -29.65, stab -32.13 dBFS RMS. A02 lands 2 dB under its target: its drive and filter
+LFO make the gain-to-RMS step non-linear; a second level pass or the ear decides.
+
+- **Checks passed**: no NaN, no clipped sample, DC, peak under -1 dBFS, pitch (sub 0.6 c; mids / stabs <= 7.2 c by the
+  harmonic-peak guard), sub beating 1.2 dB and the held sub note -0.04 dB.
+- **Not run**: the brief's DSP matrix (44.1 / 96 kHz, 64-1024 buffers, gates 1/64-1 bar at 170 / 174 / 176 BPM,
+  velocity 50 / 90 / 127), PM alias against a high-rate reference, true peak, simultaneous Trio. No reference profile
+  distance: the Jump-Up records' mids sit partly in the "other" stem (HPDG `DNB_JUMP_UP_PASSPORT.md`).
+- **Listening**: none yet. Renders: `build/checks/dnb-presets/jumpup/final`.

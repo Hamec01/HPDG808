@@ -1,0 +1,3289 @@
+{
+  "schema": "hpdg.jumpup.research-recipes.v1",
+  "status": "UNRENDERED_ENGINEERING_PROPOSALS",
+  "repoCommit": "3b45659859efbd5db2f1712c2f80c521cb24f124",
+  "notes": [
+    "Not importable plugin states. Translate enum names and typed fields with the actual BassSettingsIO/AdvancedParams writer.",
+    "Use a clean explicit default state, do not inherit Classic patch leftovers; check master fields and normalization in actual DSP.",
+    "Amplitude times are Advanced ADSR parameters, not Classic half-life.",
+    "PM modulator levelDb does not scale raw PM in current DSP; use carrier pmAmount and matrix.",
+    "All note registers are MIDI numbers, not DAW octave labels.",
+    "Sub role has no active mid oscillators; MidA/MidB have independent sub disabled."
+  ],
+  "presets": [
+    {
+      "id": "JU-S01",
+      "displayName": "Jump-Up - Sub Pure",
+      "role": "Sub",
+      "articulation": "sustain",
+      "description": "Чистый фундамент; длинные ноты, свободное движение под хуком.",
+      "gateMs": [
+        170,
+        1400
+      ],
+      "midiRegister": [
+        24,
+        36
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": false
+          },
+          {
+            "on": false
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 20000,
+        "advResoA": 0,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 4,
+          "decayMs": 500,
+          "sustain": 0.98,
+          "releaseMs": 28
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 1,
+        "advMonoHz": 0,
+        "advMidDb": -6,
+        "lowCutHz": 0,
+        "mode": "Legato",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-S02",
+      "displayName": "Jump-Up - Sub Harmonic",
+      "role": "Sub",
+      "articulation": "sustain",
+      "description": "Контролируемые H3/H5 для читаемости на малых системах.",
+      "gateMs": [
+        130,
+        1200
+      ],
+      "midiRegister": [
+        24,
+        36
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": false
+          },
+          {
+            "on": false
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0.16,
+        "advSubH5": 0.035,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 20000,
+        "advResoA": 0,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 350,
+          "sustain": 0.92,
+          "releaseMs": 30
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 1,
+        "advMonoHz": 0,
+        "advMidDb": -6,
+        "lowCutHz": 0,
+        "mode": "Legato",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -10,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-S03",
+      "displayName": "Jump-Up - Sub Bounce",
+      "role": "Sub",
+      "articulation": "gated",
+      "description": "Упругий бас для коротких фраз с ясными паузами.",
+      "gateMs": [
+        85,
+        345
+      ],
+      "midiRegister": [
+        24,
+        36
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": false
+          },
+          {
+            "on": false
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0.1,
+        "advSubH5": 0.015,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 20000,
+        "advResoA": 0,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 140,
+          "sustain": 0.65,
+          "releaseMs": 20
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 1,
+        "advMonoHz": 0,
+        "advMidDb": -6,
+        "lowCutHz": 0,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-S04",
+      "displayName": "Jump-Up - Sub Glide",
+      "role": "Sub",
+      "articulation": "legato",
+      "description": "Связные переходы между корнями; slide только по музыкальному намерению.",
+      "gateMs": [
+        170,
+        700
+      ],
+      "midiRegister": [
+        24,
+        36
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": false
+          },
+          {
+            "on": false
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0.06,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 20000,
+        "advResoA": 0,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 4,
+          "decayMs": 450,
+          "sustain": 0.94,
+          "releaseMs": 35
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 1,
+        "advMonoHz": 0,
+        "advMidDb": -6,
+        "lowCutHz": 0,
+        "mode": "Glide",
+        "glideMs": 55,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A01",
+      "displayName": "Jump-Up - Mid PM Donk",
+      "role": "MidA",
+      "articulation": "pluck",
+      "description": "Короткий упругий PM-донк; убывающий индекс модуляции.",
+      "gateMs": [
+        85,
+        345
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.22,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1100,
+        "advResoA": 0.22,
+        "advKeyA": 0,
+        "advEnvA": 1.5,
+        "advDriveDb": 5,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 125,
+          "sustain": 0.3,
+          "releaseMs": 18
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 35
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 95,
+          "sustain": 0,
+          "releaseMs": 30
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.42
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 3,
+        "advFxDriveDb": 3,
+        "advFxDriveMix": 0.25,
+        "advMultiband": 0.12,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.65,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 110,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A02",
+      "displayName": "Jump-Up - Mid Vowel Talk",
+      "role": "MidA",
+      "articulation": "movement",
+      "description": "Разговорный бас: движение по Vowel wavetable вместо случайной смены нот.",
+      "gateMs": [
+        170,
+        690
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.2,
+            "audible": true,
+            "table": 6,
+            "wtPos": 0.42
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 2200,
+        "advResoA": 0.2,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 240,
+          "sustain": 0.72,
+          "releaseMs": 28
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "sync": 4,
+            "rateHz": 2,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.36
+          },
+          {
+            "source": "ModLfo1",
+            "dest": "DestCutoffA",
+            "amount": 0.16
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0.2,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.85,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 110,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A03",
+      "displayName": "Jump-Up - Mid Wobble",
+      "role": "MidA",
+      "articulation": "movement",
+      "description": "Пульсация 1/8; меняется тембр, а не количество MIDI-атак.",
+      "gateMs": [
+        170,
+        690
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSquare",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSaw",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -19,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 900,
+        "advResoA": 0.26,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 250,
+          "sustain": 0.8,
+          "releaseMs": 25
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "sync": 4,
+            "rateHz": 2,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestCutoffA",
+            "amount": 0.28
+          },
+          {
+            "source": "ModLfo1",
+            "dest": "DestAmp",
+            "amount": 0.28
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 110,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A04",
+      "displayName": "Jump-Up - Mid Rubber Square",
+      "role": "MidA",
+      "articulation": "pluck",
+      "description": "Классическая резиновая атака; небольшое движение ширины импульса.",
+      "gateMs": [
+        85,
+        345
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvPulse",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0.42,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -20,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1000,
+        "advResoA": 0.33,
+        "advKeyA": 0,
+        "advEnvA": 2.2,
+        "advDriveDb": 5,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 170,
+          "sustain": 0.45,
+          "releaseMs": 20
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 125,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "sync": 4,
+            "rateHz": 2,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAShape",
+            "amount": 0.14
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.6,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 110,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A05",
+      "displayName": "Jump-Up - Mid Foghorn",
+      "role": "MidA",
+      "articulation": "sustain",
+      "description": "Длинная тёмная реплика; не добавлять второй саб.",
+      "gateMs": [
+        260,
+        690
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 3,
+            "detune": 0.24,
+            "spread": 0.32,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": true,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -20,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 720,
+        "advResoA": 0.18,
+        "advKeyA": 0,
+        "advEnvA": 1.1,
+        "advDriveDb": 8,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 9,
+          "decayMs": 350,
+          "sustain": 0.78,
+          "releaseMs": 40
+        },
+        "advFilterEnv": {
+          "attackMs": 8,
+          "decayMs": 240,
+          "sustain": 0.1,
+          "releaseMs": 65
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 3,
+        "advFxDriveDb": 5,
+        "advFxDriveMix": 0.3,
+        "advMultiband": 0.23,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.9,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 115,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A06",
+      "displayName": "Jump-Up - Mid Growl PM",
+      "role": "MidA",
+      "articulation": "movement",
+      "description": "Growl table с контролируемой PM; выраженное среднечастотное движение.",
+      "gateMs": [
+        170,
+        520
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.18,
+            "audible": true,
+            "table": 7,
+            "wtPos": 0.38
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 7,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1700,
+        "advResoA": 0.25,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 6,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 4,
+          "decayMs": 200,
+          "sustain": 0.65,
+          "releaseMs": 25
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 160,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "sync": 4,
+            "rateHz": 2,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.25
+          },
+          {
+            "source": "ModLfo1",
+            "dest": "DestCutoffA",
+            "amount": 0.15
+          },
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.28
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 3,
+        "advFxDriveDb": 4,
+        "advFxDriveMix": 0.28,
+        "advMultiband": 0.18,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 110,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-A07",
+      "displayName": "Jump-Up - Mid PWM Bounce",
+      "role": "MidA",
+      "articulation": "movement",
+      "description": "Синкопированный пульс с шириной PWM; альтернативный хук без PM.",
+      "gateMs": [
+        130,
+        520
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 3,
+            "wtPos": 0.28
+          },
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -18,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1600,
+        "advResoA": 0.19,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 160,
+          "sustain": 0.68,
+          "releaseMs": 22
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "sync": 5,
+            "rateHz": 2,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.27
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.75,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 110,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B01",
+      "displayName": "Jump-Up - Stab Laser",
+      "role": "MidB",
+      "articulation": "stab",
+      "description": "Высокая короткая реплика с нисходящим pitch только на Mid.",
+      "gateMs": [
+        43,
+        170
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.32,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 2,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 3200,
+        "advResoA": 0.18,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 3,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 1.5,
+          "decayMs": 75,
+          "sustain": 0.12,
+          "releaseMs": 15
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 60,
+          "sustain": 0,
+          "releaseMs": 20
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPitch",
+            "amount": 0.35
+          },
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscBPitch",
+            "amount": 0.35
+          },
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.25
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.6,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 140,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B02",
+      "displayName": "Jump-Up - Stab Metallic",
+      "role": "MidB",
+      "articulation": "stab",
+      "description": "Звонкая каскадная PM; третьим осциллятором формируется спектр модулятора.",
+      "gateMs": [
+        43,
+        200
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.38,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 7,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 2,
+            "pmAmount": 0.24,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 2,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 2800,
+        "advResoA": 0.18,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 100,
+          "sustain": 0.18,
+          "releaseMs": 18
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 75,
+          "sustain": 0,
+          "releaseMs": 25
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.26
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.7,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 140,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B03",
+      "displayName": "Jump-Up - Stab Frog",
+      "role": "MidB",
+      "articulation": "pluck",
+      "description": "Короткая полая vowel-реплика с движением формант.",
+      "gateMs": [
+        85,
+        260
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.18,
+            "audible": true,
+            "table": 6,
+            "wtPos": 0.24
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1500,
+        "advResoA": 0.32,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 120,
+          "sustain": 0.25,
+          "releaseMs": 20
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 110,
+          "sustain": 0,
+          "releaseMs": 30
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAWt",
+            "amount": 0.54
+          },
+          {
+            "source": "ModModEnv",
+            "dest": "DestCutoffA",
+            "amount": 0.18
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.65,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 120,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B04",
+      "displayName": "Jump-Up - Stab Sync Chirp",
+      "role": "MidB",
+      "articulation": "stab",
+      "description": "Hard Sync table: быстрое движение гармоник без реализации нового hard-sync ядра.",
+      "gateMs": [
+        43,
+        170
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 4,
+            "wtPos": 0.25
+          },
+          {
+            "on": false
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 3500,
+        "advResoA": 0.19,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 3,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 1,
+          "decayMs": 80,
+          "sustain": 0.12,
+          "releaseMs": 15
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 60,
+          "sustain": 0,
+          "releaseMs": 20
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAWt",
+            "amount": 0.55
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.75,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 140,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B05",
+      "displayName": "Jump-Up - Stab Fold",
+      "role": "MidB",
+      "articulation": "stab",
+      "description": "Складчатая волна, короткий агрессивный ответ без широкополосного шума.",
+      "gateMs": [
+        43,
+        200
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 5,
+            "wtPos": 0.45
+          },
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -21,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 2400,
+        "advResoA": 0.17,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 110,
+          "sustain": 0.2,
+          "releaseMs": 18
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 90,
+          "sustain": 0,
+          "releaseMs": 30
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAWt",
+            "amount": 0.32
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 3,
+        "advFxDriveDb": 3,
+        "advFxDriveMix": 0.25,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.7,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 130,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B06",
+      "displayName": "Jump-Up - Stab Swell Reply",
+      "role": "MidB",
+      "articulation": "swell",
+      "description": "Нарастающий ответ; подходит только для достаточно длинного окна.",
+      "gateMs": [
+        170,
+        430
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 7,
+            "wtPos": 0.3
+          },
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -21,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1400,
+        "advResoA": 0.24,
+        "advKeyA": 0,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 35,
+          "decayMs": 180,
+          "sustain": 0.62,
+          "releaseMs": 24
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "sync": 3,
+            "rateHz": 2,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.22
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.95,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 130,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    },
+    {
+      "id": "JU-B07",
+      "displayName": "Jump-Up - Stab Hollow Pluck",
+      "role": "MidB",
+      "articulation": "pluck",
+      "description": "Менее агрессивная классическая реплика, контраст к PM Donk.",
+      "gateMs": [
+        85,
+        260
+      ],
+      "midiRegister": [
+        36,
+        60
+      ],
+      "settings": {
+        "engine": "Advanced",
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvPulse",
+            "octave": 0,
+            "semitones": 0,
+            "levelDb": -12,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0.32,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 1,
+            "semitones": 0,
+            "levelDb": -20,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -3,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1200,
+        "advResoA": 0.34,
+        "advKeyA": 0,
+        "advEnvA": 1.8,
+        "advDriveDb": 3,
+        "advFilterBOn": false,
+        "advFilterBType": "HP12",
+        "advCutoffB": 20,
+        "advResoB": 0,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 145,
+          "sustain": 0.26,
+          "releaseMs": 20
+        },
+        "advFilterEnv": {
+          "attackMs": 1,
+          "decayMs": 110,
+          "sustain": 0,
+          "releaseMs": 30
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 100,
+          "sustain": 0,
+          "releaseMs": 40
+        },
+        "advLfo": [
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 1,
+        "advMultiband": 0,
+        "advMultibandMs": 30,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.55,
+        "advMonoHz": 160,
+        "advMidDb": -6,
+        "lowCutHz": 115,
+        "mode": "Retrigger",
+        "glideMs": 50,
+        "tuneSemitones": 0,
+        "gainDb": -9,
+        "velocity": 0.3,
+        "masterLimit": 0,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "masterLowGainDb": 0
+      }
+    }
+  ]
+}

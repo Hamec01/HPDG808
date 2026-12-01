@@ -52,6 +52,7 @@ DF_PHRASE = '29:0:0.75 29:0.75:0.5 32:1.5:1 29:2.5:1.5 27:4:1.5 27:5.5:0.5 29:6:
 STYLE = {
     'liquid': dict(bpm=172.0, held=(31, 12.0, 4.0), prefix='Liquid - '),
     'dancefloor': dict(bpm=174.0, held=(25, 12.0, 4.0), prefix='Dancefloor - '),
+    'jumpup': dict(bpm=174.0, held=(29, 12.0, 4.0), prefix='Jump-Up - '),
 }
 
 # ---------------------------------------------------------------------------------------------------- bases
@@ -234,6 +235,78 @@ DANCEFLOOR = [
           advMod1Amt=-0.6, advMenvA=1, advMenvD=180, advMenvS=0, advCutA=2200, advResA=0.2, advEnvA=1.0, advFenvD=200,
           advAmpD=280, advAmpS=0.25, advDrive=9, advFxDrvModel=4, advFxDrv=6, advMb=0.6, advWidth=1.3)),
 ]
+# ---- 2026-12-01: DnB Jump-Up (HPDG research/jump-up). The recipes are the brief's typed BassSettings proposals,
+# tools/jumpup_recipes.json (Jump_Up_Bass_Preset_Recipes.json, schema hpdg.jumpup.research-recipes.v1), converted
+# field by field into the bank's keys (jumpup_row) from a clean explicit state: no Classic / Master leftover of another
+# patch. Pilot first (the brief, section 13): S01, A01, A02, A05, B01, B02; the other 12 after listening.
+JU_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'jumpup_recipes.json')
+JU_PILOT = ['JU-S01', 'JU-A01', 'JU-A02', 'JU-A05', 'JU-B01', 'JU-B02']
+# F minor, 174 BPM. Sub: F1 / Ab1 / Eb1, re-attacks, F1 held a bar. Mids (MIDI = sub + 12): the gates the grammar plays
+# (a 16th, an 8th, a dotted 8th, a quarter), F2 held two beats for the pitch check.
+JU_SUB_PHRASE = '29:0:2.5 29:2.5:1.5 32:4:3.5 27:8:4 29:12:4'
+JU_MID_PHRASE = ('41:0:0.5 41:0.75:0.25 41:1.5:0.75 44:2.5:0.5 41:3.5:0.25 41:4:1 39:6:0.5 41:7:0.25 41:8:0.5 '
+                 '41:8.75:0.25 41:9.5:0.75 48:10.5:0.5 41:12:2')
+_JU_WAVES = {'AdvSine': 0, 'AdvTriangle': 1, 'AdvSaw': 2, 'AdvSquare': 3, 'AdvPulse': 4, 'AdvWavetable': 5}
+_JU_FILTERS = {'LP12': 0, 'LP24': 1, 'HP12': 2, 'BP': 3, 'Vowel': 4}
+_JU_MODES = {'Retrigger': 0, 'Legato': 1, 'Glide': 2}
+_JU_SRC = ['ModNone', 'ModLfo1', 'ModLfo2', 'ModLfo3', 'ModLfo4', 'ModFilterEnv', 'ModModEnv', 'ModAmpEnv', 'ModVelocity']
+_JU_DST = ['DestNone', 'DestPitch', 'DestOscAPitch', 'DestOscBPitch', 'DestOscCPitch', 'DestOscALevel', 'DestOscBLevel',
+           'DestOscCLevel', 'DestOscAShape', 'DestOscBShape', 'DestOscCShape', 'DestOscAPm', 'DestOscBPm', 'DestOscCPm',
+           'DestCutoffA', 'DestResoA', 'DestCutoffB', 'DestDrive', 'DestDetune', 'DestNoise', 'DestSub', 'DestWidth', 'DestAmp',
+           'DestOscAWt', 'DestOscBWt', 'DestOscCWt']
+
+
+def jumpup_row(s):
+    """the brief's typed settings -> bank keys (BassAdvancedParams ids); every Advanced field written"""
+    r = {'advEngine': 1 if s['engine'] == 'Advanced' else 0, 'busFilter': 0}
+    for i, o in zip('ABC', s['advOsc']):
+        p = f'advOsc{i}'
+        r[p + 'On'] = int(bool(o['on']))
+        if not o['on']:
+            continue
+        r.update({p + 'Wave': _JU_WAVES[o['wave']], p + 'Oct': o['octave'], p + 'Semi': o['semitones'], p + 'Fine': 0,
+                  p + 'Level': o['levelDb'], p + 'Pan': o['pan'], p + 'Unison': o['unison'], p + 'Detune': o['detune'],
+                  p + 'Spread': o['spread'], p + 'Shape': o['shape'], p + 'Phase': o['phase'],
+                  p + 'RandPhase': int(bool(o['randomPhase'])), p + 'PmFrom': max(0, o['pmFrom']), p + 'Pm': o['pmAmount'],
+                  p + 'Audible': int(bool(o['audible'])), p + 'Table': o['table'], p + 'WtPos': o['wtPos']})
+    r.update({'advSubOn': int(s['advSubOn']), 'advSubWave': s['advSubWave'], 'advSubOct': s['advSubOctave'],
+              'advSubLevel': s['advSubLevelDb'], 'advSubWarm': s['advSubWarm'], 'advSubH3': s['advSubH3'],
+              'advSubH5': s['advSubH5'], 'advNoise': s['advNoiseDb'],
+              'advFltAType': _JU_FILTERS[s['advFilterAType']], 'advCutA': s['advCutoffA'], 'advResA': s['advResoA'],
+              'advKeyA': s['advKeyA'], 'advEnvA': s['advEnvA'], 'advDrive': s['advDriveDb'],
+              'advFltBOn': int(s['advFilterBOn']), 'advFltBType': _JU_FILTERS[s['advFilterBType']], 'advCutB': s['advCutoffB'],
+              'advResB': s['advResoB'], 'advFltPar': int(s['advFiltersParallel'])})
+    for key, env in (('advAmp', 'advAmpEnv'), ('advFenv', 'advFilterEnv'), ('advMenv', 'advModEnv')):
+        e = s[env]
+        r.update({key + 'A': e['attackMs'], key + 'D': e['decayMs'], key + 'S': e['sustain'], key + 'R': e['releaseMs']})
+    for n, l in enumerate(s['advLfo'], 1):
+        r.update({f'advLfo{n}Shape': l['shape'], f'advLfo{n}Rate': l['rateHz'], f'advLfo{n}Sync': l['sync'],
+                  f'advLfo{n}Retrig': int(bool(l['retrigger']))})
+    for n, m in enumerate(s['advMod'], 1):
+        r.update({f'advMod{n}Src': _JU_SRC.index(m['source']), f'advMod{n}Dst': _JU_DST.index(m['dest']), f'advMod{n}Amt': m['amount']})
+    r.update({'advFxDrvModel': s['advFxDriveModel'], 'advFxDrv': s['advFxDriveDb'], 'advFxDrvMix': s['advFxDriveMix'],
+              'advMb': s['advMultiband'], 'advMbTime': s['advMultibandMs'], 'advChoMix': s['advChorusMix'],
+              'advChoRate': s['advChorusRateHz'], 'advChoDepth': s['advChorusDepth'], 'advWidth': s['advWidth'],
+              'advMonoHz': s['advMonoHz'], 'advMidLevel': s['advMidDb'], 'lowCutHz': s['lowCutHz'], 'mode': _JU_MODES[s['mode']],
+              'glideMs': s['glideMs'], 'tuneSemitones': s['tuneSemitones'], 'velocity': s['velocity'],
+              'masterLimit': s['masterLimit'], 'masterSub': s['masterSub'], 'masterWidth': s['masterWidth'],
+              'masterHarmonics': s['masterHarmonics'], 'masterDynamics': s['masterDynamics'],
+              'masterLowGainDb': s['masterLowGainDb']})
+    return r
+
+
+def jumpup_recipes(ids=None):
+    presets = json.load(open(JU_JSON, encoding='utf-8'))['presets']
+    out = []
+    for p in presets:
+        if ids is not None and p['id'] not in ids:
+            continue
+        kind = {'Sub': 'sub', 'MidA': 'mid', 'MidB': 'stab'}[p['role']]
+        out.append((p['displayName'], p['id'], JU_SUB_PHRASE if kind == 'sub' else JU_MID_PHRASE, kind,
+                    jumpup_row(p['settings'])))
+    return out
+
+
 LIQUID_LEVEL_REFS = ['Dancefloor - Sub Clean', 'Dancefloor - Sub Warm', 'Dancefloor - Sub Heavy', 'Dancefloor - Sub Harmonic',
                      'Liquid - Long Warm Clean', 'Liquid - Warm Clean', 'Liquid - Long Dark', 'Liquid - Long Bright Clean']
 DF_LEVEL_REFS = {
@@ -379,17 +452,23 @@ def main():
     write = '--write' in a
     cfg = STYLE[style]
     bpm, held = cfg['bpm'], cfg['held']
-    recipes = LIQUID if style == 'liquid' else DANCEFLOOR
+    if style == 'jumpup':  # --ids JU-S01,JU-A01 (default: the pilot six); --ids all: the 18
+        ids = a[a.index('--ids') + 1] if '--ids' in a else ','.join(JU_PILOT)
+        recipes = jumpup_recipes(None if ids == 'all' else ids.split(','))
+    else:
+        recipes = LIQUID if style == 'liquid' else DANCEFLOOR
     ref_profile = json.load(open(refs_path))['mean'] if refs_path else None
     bank = bank_rows()
 
-    # 1 level targets: the bank's group presets as the bank plays them on the style's phrase
+    # 1 level targets: the bank's group presets as the bank plays them on the style's phrase (Jump-Up: the released
+    # Dancefloor subs / mids / stabs, each group on the Jump-Up phrase its own presets play)
     groups = {'all': LIQUID_LEVEL_REFS} if style == 'liquid' else DF_LEVEL_REFS
     phrase0 = PHRASE if style == 'liquid' else DF_PHRASE
-    refs = [(n, bank[n], phrase0) for names in groups.values() for n in names if n in bank]
+    group_phrase = (lambda g: JU_SUB_PHRASE if g == 'sub' else JU_MID_PHRASE) if style == 'jumpup' else (lambda g: phrase0)
+    refs = [(n, bank[n], group_phrase(g)) for g, names in groups.items() for n in names if n in bank]
     render(exe, os.path.join(work, 'ref'), refs, bpm)
-    ref_m = {n: measure(os.path.join(work, 'ref', n + '.wav'), parse_phrase(phrase0), bpm, held,
-                        next(g for g, ns in groups.items() if n in ns)) for n, _, _ in refs}
+    ref_m = {n: measure(os.path.join(work, 'ref', n + '.wav'), parse_phrase(p), bpm, held,
+                        next(g for g, ns in groups.items() if n in ns)) for n, _, p in refs}
     target = {g: float(np.median([ref_m[n]['rms'] for n in ns if n in ref_m])) for g, ns in groups.items()}
     print('level targets:', {g: round(v, 2) for g, v in target.items()})
 
