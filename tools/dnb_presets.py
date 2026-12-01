@@ -248,6 +248,16 @@ JU_SUB_PHRASE = '29:0:2.5 29:2.5:1.5 32:4:3.5 27:8:4 29:12:4'
 # too (F1 = 29; the low cut leaves the fundamental to the Sub808)
 JU_MID_PHRASE = ('29:0:0.5 29:0.75:0.25 29:1.5:0.75 32:2.5:0.5 29:3.5:0.25 29:4:1 27:6:0.5 29:7:0.25 29:8:0.5 '
                  '29:8.75:0.25 29:9.5:0.75 36:10.5:0.5 29:12:2')
+# Round 6 ("the stab sounds dull"): HPDG plays Mid B an octave over the call (C3 .. C4), so the stabs are measured there
+JU_STAB_PHRASE = ('41:0:0.5 41:0.75:0.25 41:1.5:0.75 44:2.5:0.5 41:3.5:0.25 41:4:1 39:6:0.5 41:7:0.25 41:8:0.5 '
+                  '41:8.75:0.25 41:9.5:0.75 48:10.5:0.5 41:12:2')
+# and brighter than the brief's near-clean sine-PM recipes: drive, unison, the FX shaper, multiband (on top of the JSON)
+JU_OVERRIDES = {
+    'JU-B01': dict(advOscAUnison=2, advOscADetune=0.08, advOscASpread=0.3, advDrive=8, advCutA=4500, advResA=0.22,
+                   advFxShape=1, advFxShapeDrv=10, advFxShapeMix=0.45, advMb=0.4, advMbTime=25, advWidth=0.8),
+    'JU-B02': dict(advDrive=6, advCutA=4200, advFxShape=2, advFxShapeDrv=8, advFxShapeMix=0.35, advFxDrvModel=3,
+                   advFxDrv=6, advFxDrvMix=0.3, advMb=0.45, advMbTime=25, advWidth=0.85),
+}
 _JU_WAVES = {'AdvSine': 0, 'AdvTriangle': 1, 'AdvSaw': 2, 'AdvSquare': 3, 'AdvPulse': 4, 'AdvWavetable': 5}
 _JU_FILTERS = {'LP12': 0, 'LP24': 1, 'HP12': 2, 'BP': 3, 'Vowel': 4}
 _JU_MODES = {'Retrigger': 0, 'Legato': 1, 'Glide': 2}
@@ -352,8 +362,8 @@ def jumpup_recipes(ids=None):
         if ids is not None and p['id'] not in ids:
             continue
         kind = {'Sub': 'sub', 'MidA': 'mid', 'MidB': 'stab'}[p['role']]
-        out.append((p['displayName'], p['id'], JU_SUB_PHRASE if kind == 'sub' else JU_MID_PHRASE, kind,
-                    jumpup_row(p['settings'])))
+        phrase = JU_SUB_PHRASE if kind == 'sub' else JU_STAB_PHRASE if kind == 'stab' else JU_MID_PHRASE
+        out.append((p['displayName'], p['id'], phrase, kind, dict(jumpup_row(p['settings']), **JU_OVERRIDES.get(p['id'], {}))))
     return out
 
 
@@ -527,7 +537,7 @@ def main():
         # Jump-Up's hook leads (maintainer 2026-12-01: "nothing changed" - in HPDG the Dancefloor-level mids sat 16 dB
         # under the sub, -33 vs -17 dB RMS): the mids ~3 dB and the stabs ~5 dB under the sub group's level; peaks
         # still capped at -1 dBFS below
-        target['mid'], target['stab'] = target['sub'] - 3.0, target['sub'] - 5.0
+        target['mid'], target['stab'] = target['sub'] - 3.0, target['sub'] - 2.0  # stabs: -2 (round 6, were -5: pale)
     print('level targets:', {g: round(v, 2) for g, v in target.items()})
 
     def group(kind):
