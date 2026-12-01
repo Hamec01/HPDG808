@@ -244,8 +244,10 @@ JU_PILOT = ['JU-S01', 'JU-A01', 'JU-A02', 'JU-A05', 'JU-B01', 'JU-B02']
 # F minor, 174 BPM. Sub: F1 / Ab1 / Eb1, re-attacks, F1 held a bar. Mids (MIDI = sub + 12): the gates the grammar plays
 # (a 16th, an 8th, a dotted 8th, a quarter), F2 held two beats for the pitch check.
 JU_SUB_PHRASE = '29:0:2.5 29:2.5:1.5 32:4:3.5 27:8:4 29:12:4'
-JU_MID_PHRASE = ('41:0:0.5 41:0.75:0.25 41:1.5:0.75 44:2.5:0.5 41:3.5:0.25 41:4:1 39:6:0.5 41:7:0.25 41:8:0.5 '
-                 '41:8.75:0.25 41:9.5:0.75 48:10.5:0.5 41:12:2')
+# Round 4 (maintainer: "8-bit, too high"): HPDG plays the mids in the sub's octave (MIDI 28-43), so the phrase sits there
+# too (F1 = 29; the low cut leaves the fundamental to the Sub808)
+JU_MID_PHRASE = ('29:0:0.5 29:0.75:0.25 29:1.5:0.75 32:2.5:0.5 29:3.5:0.25 29:4:1 27:6:0.5 29:7:0.25 29:8:0.5 '
+                 '29:8.75:0.25 29:9.5:0.75 36:10.5:0.5 29:12:2')
 _JU_WAVES = {'AdvSine': 0, 'AdvTriangle': 1, 'AdvSaw': 2, 'AdvSquare': 3, 'AdvPulse': 4, 'AdvWavetable': 5}
 _JU_FILTERS = {'LP12': 0, 'LP24': 1, 'HP12': 2, 'BP': 3, 'Vowel': 4}
 _JU_MODES = {'Retrigger': 0, 'Legato': 1, 'Glide': 2}
@@ -314,13 +316,18 @@ JUMPUP_ROUND2 = [
     # W02 square wub (STRANJAH, the G-Dub / Taxman era): square + square an octave up, LP24 low and a little resonant, the
     # filter envelope opens slowly and closes (attack 90 ms, no sustain): the "wub"; a touch of tube
     ('Jump-Up - Mid Square Wub', 'JU-W02', JU_MID_PHRASE, 'mid',
-     dict(_JU_MID, advOscAWave=3, advOscALevel=-12, advOscBOn=1, advOscBWave=3, advOscBOct=1, advOscBLevel=-17,
+     # round 4 ("8-bit"): a detuned unison square and a saw an octave up instead of a second bare square, more tube
+     dict(_JU_MID, advOscAWave=3, advOscALevel=-12, advOscAUnison=3, advOscADetune=0.14, advOscASpread=0.3,
+          advOscBOn=1, advOscBWave=2, advOscBOct=1, advOscBLevel=-19, advOscBUnison=2, advOscBDetune=0.1,
           advFltAType=1, advCutA=300, advResA=0.32, advEnvA=2.6, advFenvA=90, advFenvD=240, advFenvS=0, advFenvR=60,
-          advFxDrvModel=3, advFxDrv=6, advFxDrvMix=0.15, advAmpA=3, advAmpR=45)),
+          advDrive=8, advFxDrvModel=3, advFxDrv=9, advFxDrvMix=0.35, advMb=0.35, advMbTime=40, advAmpA=3, advAmpR=45)),
     # W03 pitch-bend wobble (STRANJAH: the Taxman sound): one square, LP24; the mod env bends the note down from +7 st in
     # ~150 ms; a 1/8 sine wobble on the cutoff whose depth grows over the note (filter env at -1 on LFO 1 Depth); some fold
     ('Jump-Up - Mid Pitch Wobble', 'JU-W03', JU_MID_PHRASE, 'mid',
-     dict(_JU_MID, advOscAWave=3, advOscALevel=-11, advFltAType=1, advCutA=380, advResA=0.3,
+     # round 4 ("8-bit"): the square as a 2-voice detuned unison with a quiet saw under it, tube in front of the fold
+     dict(_JU_MID, advOscAWave=3, advOscALevel=-11, advOscAUnison=2, advOscADetune=0.1, advOscASpread=0.25,
+          advOscBOn=1, advOscBWave=2, advOscBLevel=-20, advDrive=6, advFxDrvModel=3, advFxDrv=6, advFxDrvMix=0.3,
+          advFltAType=1, advCutA=380, advResA=0.3,
           advMenvA=1, advMenvD=150, advMenvS=0, advMenvR=40, advMod1Src=6, advMod1Dst=2, advMod1Amt=0.29,
           advLfo1Shape=0, advLfo1Sync=4, advLfo1Retrig=1, advMod2Src=1, advMod2Dst=14, advMod2Amt=0.45,
           advFenvA=1, advFenvD=700, advFenvS=0, advFenvR=60, advMod3Src=5, advMod3Dst=26, advMod3Amt=-1,
@@ -328,7 +335,9 @@ JUMPUP_ROUND2 = [
     # W04 fifth roller (DNB Academy, Sonance Sounds): saw + saw a fifth up, LP12 with a retriggered 1/8 one-way LFO on the
     # cutoff, a short pitch drop at each attack (2 st in ~40 ms), hard clip and multiband for the grit
     ('Jump-Up - Mid Fifth Roller', 'JU-W04', JU_MID_PHRASE, 'mid',
-     dict(_JU_MID, advOscAWave=2, advOscALevel=-13, advOscBOn=1, advOscBWave=2, advOscBSemi=7, advOscBLevel=-16,
+     # round 4: a 3-voice detuned unison saw (a bare saw read as a chip voice)
+     dict(_JU_MID, advOscAWave=2, advOscALevel=-13, advOscAUnison=3, advOscADetune=0.12, advOscASpread=0.3,
+          advOscBOn=1, advOscBWave=2, advOscBSemi=7, advOscBLevel=-16,
           advFltAType=0, advCutA=520, advResA=0.18, advKeyA=0.3,
           advLfo1Shape=3, advLfo1Sync=4, advLfo1Retrig=1, advMod1Src=1, advMod1Dst=14, advMod1Amt=0.35,
           advMenvA=1, advMenvD=40, advMenvS=0, advMenvR=30, advMod2Src=6, advMod2Dst=1, advMod2Amt=0.083,
