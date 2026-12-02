@@ -471,20 +471,20 @@ factory|engine|DnB|Liquid - Organ Sub|36	61f58970ee8c422a	-12.075	-7.572
 factory|engine|DnB|Liquid - Organ Sub|48	f856e043c3c43adf	-11.808	-6.482
 factory|engine|DnB|Jump-Up - Sub Pure|36	159a73bfb51f7de1	-12.104	-8.945
 factory|engine|DnB|Jump-Up - Sub Pure|48	d680575fdad2f4e2	-12.111	-8.932
-factory|engine|DnB|Jump-Up - Mid PM Donk|36	a0b4060b830f93f0	-16.401	-0.962
-factory|engine|DnB|Jump-Up - Mid PM Donk|48	f981193952a2329f	-9.272	2.340
+factory|engine|DnB|Jump-Up - Mid PM Donk|36	fe807d8f6239a325	-19.701	-4.262
+factory|engine|DnB|Jump-Up - Mid PM Donk|48	e448a0cc44be855d	-12.572	-0.960
 factory|engine|DnB|Jump-Up - Mid Vowel Talk|36	3552646801fa1b2d	-23.010	-2.573
 factory|engine|DnB|Jump-Up - Mid Vowel Talk|48	d5af882b29821ba6	-23.932	-6.539
 factory|engine|DnB|Jump-Up - Mid Foghorn|36	bd3241eca32c5457	-10.915	-1.218
 factory|engine|DnB|Jump-Up - Mid Foghorn|48	adc83031d7ab227d	-10.205	-1.051
-factory|engine|DnB|Jump-Up - Mid Womp|36	a7384ff90cf68310	-17.603	-2.318
-factory|engine|DnB|Jump-Up - Mid Womp|48	4decb4aab5f165ef	-13.977	1.052
+factory|engine|DnB|Jump-Up - Mid Womp|36	725ce97ca4e191ea	-19.303	-4.018
+factory|engine|DnB|Jump-Up - Mid Womp|48	6d31d1d125acd087	-15.677	-0.648
 factory|engine|DnB|Jump-Up - Mid Square Wub|36	b44f559e065a5e73	-15.646	-7.033
 factory|engine|DnB|Jump-Up - Mid Square Wub|48	eb6bb18e25a1e704	-9.809	-3.766
-factory|engine|DnB|Jump-Up - Mid Pitch Wobble|36	279c894b7ec9b992	-17.345	-3.276
-factory|engine|DnB|Jump-Up - Mid Pitch Wobble|48	8f52ca452c12b9e	-11.322	-1.490
-factory|engine|DnB|Jump-Up - Mid Fifth Roller|36	b67588b50547e33c	-14.772	-1.206
-factory|engine|DnB|Jump-Up - Mid Fifth Roller|48	7934b77b3a7e9337	-10.922	1.009
+factory|engine|DnB|Jump-Up - Mid Pitch Wobble|36	5707f83d371f7ff1	-18.845	-4.776
+factory|engine|DnB|Jump-Up - Mid Pitch Wobble|48	d6ad04ff14743cf0	-12.822	-2.990
+factory|engine|DnB|Jump-Up - Mid Fifth Roller|36	eb9accbf165851f1	-16.372	-2.806
+factory|engine|DnB|Jump-Up - Mid Fifth Roller|48	ccc319a27d466afa	-12.522	-0.591
 factory|engine|DnB|Jump-Up - Stab Laser|36	14478b096fa146f7	-26.063	-5.774
 factory|engine|DnB|Jump-Up - Stab Laser|48	f9d743237d7a653d	-22.510	-0.042
 factory|engine|DnB|Jump-Up - Stab Metallic|36	da24e8ef9fdd665d	-21.630	-2.761
@@ -1271,12 +1271,12 @@ plugin|244|DnB - Liquid - Deep Wobble	37e2c9378fd7148c	-13.452	-3.038
 plugin|245|DnB - Liquid - Sync Glow	de78a5632f173b3b	-13.317	-3.682
 plugin|246|DnB - Liquid - Organ Sub	550d905b43aa1257	-12.968	-4.611
 plugin|247|DnB - Jump-Up - Sub Pure	f3fed12af43a8b9b	-13.278	-5.087
-plugin|248|DnB - Jump-Up - Mid PM Donk	8f75e5de40705327	-12.285	2.780
+plugin|248|DnB - Jump-Up - Mid PM Donk	acd616e2c5e7d76b	-15.585	-0.520
 plugin|249|DnB - Jump-Up - Mid Vowel Talk	958086eafcad8efb	-24.725	-3.015
 plugin|250|DnB - Jump-Up - Mid Foghorn	ec71331398fc6931	-12.092	-1.661
-plugin|251|DnB - Jump-Up - Mid Womp	d0edd8a54fed0f50	-14.210	1.147
+plugin|251|DnB - Jump-Up - Mid Womp	a4d26a06e0629ac1	-15.910	-0.553
 plugin|252|DnB - Jump-Up - Mid Square Wub	106a87015ae5468f	-13.390	-3.712
-plugin|253|DnB - Jump-Up - Mid Pitch Wobble	6718b381585f9287	-13.644	-0.673
-plugin|254|DnB - Jump-Up - Mid Fifth Roller	16ca60d659d6dd69	-13.128	0.286
+plugin|253|DnB - Jump-Up - Mid Pitch Wobble	f26a24a2796f5914	-15.144	-2.173
+plugin|254|DnB - Jump-Up - Mid Fifth Roller	71a105e570d62c66	-14.728	-1.314
 plugin|255|DnB - Jump-Up - Stab Laser	f8a98fc94821511b	-23.749	-0.419
 plugin|256|DnB - Jump-Up - Stab Metallic	9969f6cdbee82a33	-22.075	-0.794

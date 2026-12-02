@@ -5,6 +5,7 @@
 #include "Bass808/BassEngine.h"
 #include "Bass808/BassDrawWave.h"
 #include "Bass808/BassMaster.h"
+#include "Bass808/BassSample.h"
 
 namespace bbg
 {
@@ -15,14 +16,26 @@ juce::AudioBuffer<float> BassExport::render(const BassSettings& settings, std::s
     BassEngine engine;
     engine.prepare(sampleRate, block);
     engine.setSettings(settings);
-    engine.setSample(std::move(sample));
+    engine.setSample(sample);
     engine.setTempo(bpm);
     BassMaster master;
     master.prepare(sampleRate);
 
     const int total = static_cast<int>(kMaxSeconds * sampleRate);
     const bool sequence = settings.drawWaveEnabled && settings.drawnWave != nullptr && settings.drawnWave->duration() > 0.0;
-    const int releaseAt = !sequence && settings.sustain > 0.001f ? static_cast<int>(kHeldSeconds * sampleRate) : -1;
+    int releaseAt = !sequence && settings.sustain > 0.001f ? static_cast<int>(kHeldSeconds * sampleRate) : -1;
+    if (settings.engine == BassSettings::Advanced)
+    {
+        // the Advanced amp envelope holds while the key is down: a layered patch (sample / reference frames) is
+        // held for its material's length, any other held sound for kHeldSeconds; a sound without Sustain decays itself
+        double material = 0.0;
+        if (settings.advSampleOn && sample != nullptr)
+            material = std::max(material, sample->lengthSeconds());
+        if (settings.advDrawA && settings.drawnWave != nullptr)
+            material = std::max(material, settings.drawnWave->duration());
+        const double held = material > 0.0 ? std::min(material, kHeldSeconds) : kHeldSeconds;
+        releaseAt = settings.advAmpEnv.sustain > 0.001f ? std::max(1, static_cast<int>(held * sampleRate)) : -1;
+    }
     const int tailAfterEnd = static_cast<int>(0.3 * sampleRate); // the master's width and harmonics ring a little
     juce::AudioBuffer<float> out(2, total);
     out.clear();
