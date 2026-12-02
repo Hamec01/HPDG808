@@ -25,8 +25,15 @@ struct BassPresetFile
     std::shared_ptr<const BassSample> sample;
 };
 
+struct BassPresetContent
+{
+    juce::ValueTree settings;
+    std::shared_ptr<const juce::MemoryBlock> sampleWav;
+};
+
 juce::File bassUserPresetFolder(); // Documents/HamloProd/Bass808 Presets
 juce::Array<juce::File> bassUserPresetFiles(); // sorted by name
 bool writeBassPreset(const juce::File&, const BassPresetFile&);
 std::optional<BassPresetFile> readBassPreset(const juce::File&);
+std::optional<BassPresetFile> readBassPresetData(const void*, size_t);
 } // namespace bbg

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-MSBuild"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="DESKTOP-NBIA37O"
+	time="55"
+	timestamp="2026-12-02T01:33:30"
+	>
+	<testcase name="HPDG808_ClassicGolden" classname="HPDG808_ClassicGolden" time="55.44" status="run">
+		<properties/>
+		<system-out>1281 golden renders, 0 changed, 0 missing, 0 new
+PASS
+</system-out>
+	</testcase>
+</testsuite>

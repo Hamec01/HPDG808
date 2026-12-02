@@ -1,0 +1,21 @@
+Версия MSBuild 18.6.1+e5ebe1565 для .NET Framework
+
+  Checking File Globs
+  HPDG808_BassFactoryData.vcxproj -> D:\HamloProd VST\_build\808\Release\HPDG808_BassFactoryData.lib
+  HPDG808.vcxproj -> D:\HamloProd VST\_build\808\HPDG808_artefacts\Release\HPDG 808_SharedCode.lib
+  Создание кода
+  Создание кода завершено
+  HPDG_Bass808Snapshot.vcxproj -> D:\HamloProd VST\_build\808\Release\HPDG_Bass808Snapshot.exe
+Версия MSBuild 18.6.1+e5ebe1565 для .NET Framework
+
+  Checking File Globs
+  HPDG808_rc_lib.vcxproj -> D:\HamloProd VST\_build\808\HPDG808_rc_lib.dir\Release\HPDG808_rc_lib.lib
+  HPDG808_BassFactoryData.vcxproj -> D:\HamloProd VST\_build\808\Release\HPDG808_BassFactoryData.lib
+  HPDG808.vcxproj -> D:\HamloProd VST\_build\808\HPDG808_artefacts\Release\HPDG 808_SharedCode.lib
+  HPDG808_vst3_helper.vcxproj -> D:\HamloProd VST\_build\808\Release\HPDG808_vst3_helper.exe
+     Создается библиотека D:/HamloProd VST/_build/808/HPDG808_artefacts/Release/VST3/HPDG 808.lib и объект D:/HamloProd VST/_build/808/HPDG808_artefacts/Release/VST3/HPDG 808.exp
+  Создание кода
+  Создание кода завершено
+  HPDG808_VST3.vcxproj -> D:\HamloProd VST\_build\808\HPDG808_artefacts\Release\VST3\HPDG 808.vst3\Contents\x86_64-win\HPDG 808.vst3
+  removing moduleinfo.json
+  creating D:/HamloProd VST/_build/808/HPDG808_artefacts/Release/VST3/HPDG 808.vst3

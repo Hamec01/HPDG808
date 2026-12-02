@@ -13,6 +13,9 @@ set(JUCE_TARGET_ARCHITECTURE "x86_64")
 add_subdirectory(JUCE)
 include(CTest)
 
+file(GLOB BASS_FACTORY_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/BoomBap/*.hpbass")
+juce_add_binary_data(HPDG808_BassFactoryData NAMESPACE BassFactoryData HEADER_NAME BassFactoryData.h SOURCES ${BASS_FACTORY_PATCHES})
+
 juce_add_plugin(HPDG808
     VERSION ${HPDG808_VERSION}
     COMPANY_NAME "HamloProd"
@@ -65,6 +68,7 @@ target_compile_definitions(HPDG808
 
 target_link_libraries(HPDG808
     PRIVATE
+        HPDG808_BassFactoryData
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
@@ -81,6 +85,7 @@ if (BUILD_TESTING)
         Tests/Bass808MemphisLab.cpp
         Tests/Bass808Golden.cpp
         Tests/Bass808AdvancedLab.cpp
+        Tests/Bass808OwnerLab.cpp
         Tests/Bass808WavetableLab.cpp
     )
     target_include_directories(HPDG_Bass808Snapshot PRIVATE Source)
@@ -101,6 +106,8 @@ if (BUILD_TESTING)
     add_test(NAME HPDG808_Memphis COMMAND HPDG_Bass808Snapshot --memphis-check)
     add_test(NAME HPDG808_Trio COMMAND HPDG_Bass808Snapshot --trio-check)
     add_test(NAME HPDG808_Wavetable COMMAND HPDG_Bass808Snapshot --wavetable-check)
+    add_test(NAME HPDG808_OwnerEngine COMMAND HPDG_Bass808Snapshot --owner-engine-check)
+    add_test(NAME HPDG808_OwnerFactory COMMAND HPDG_Bass808Snapshot --owner-factory-check)
     # Bass Architecture 2.0: the Classic sound of every preset stays bit-identical (Tests/golden/classic_v1.tsv)
     add_test(NAME HPDG808_ClassicGolden COMMAND HPDG_Bass808Snapshot
         --golden-check "${CMAKE_SOURCE_DIR}/Tests/golden/classic_v1.tsv")

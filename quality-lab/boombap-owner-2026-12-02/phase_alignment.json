@@ -1,0 +1,242 @@
+[
+  {
+    "id": "BB01",
+    "phase": 0.758,
+    "before_correlation": -0.1224162758472429
+  },
+  {
+    "id": "BB02",
+    "phase": 0.988,
+    "before_correlation": 0.9942421056525294
+  },
+  {
+    "id": "BB03",
+    "phase": 0.97,
+    "before_correlation": 0.9647437619320071
+  },
+  {
+    "id": "BB04",
+    "phase": 0.011,
+    "before_correlation": 0.996673524706676
+  },
+  {
+    "id": "BB05",
+    "phase": 0.96,
+    "before_correlation": 0.904868830814521
+  },
+  {
+    "id": "BB06",
+    "phase": 0.965,
+    "before_correlation": 0.9564936414898407
+  },
+  {
+    "id": "BB07",
+    "phase": 0.758,
+    "before_correlation": -0.1224162758472429
+  },
+  {
+    "id": "BB08",
+    "phase": 0.988,
+    "before_correlation": 0.9942421056525294
+  },
+  {
+    "id": "BB09",
+    "phase": 0.9,
+    "before_correlation": 0.161469474297219
+  },
+  {
+    "id": "BB10",
+    "phase": 0.623,
+    "before_correlation": -0.12713280720584566
+  },
+  {
+    "id": "BB11",
+    "phase": 0.099,
+    "before_correlation": -0.09491220652434779
+  },
+  {
+    "id": "BB12",
+    "phase": 0.671,
+    "before_correlation": -0.45619430276922757
+  },
+  {
+    "id": "BB13",
+    "phase": 0.134,
+    "before_correlation": 0.3916416469570168
+  },
+  {
+    "id": "BB14",
+    "phase": 0.9,
+    "before_correlation": 0.161469474297219
+  },
+  {
+    "id": "BB15",
+    "phase": 0.099,
+    "before_correlation": -0.09491220652434779
+  },
+  {
+    "id": "BB16",
+    "phase": 0.134,
+    "before_correlation": 0.3916416469570168
+  },
+  {
+    "id": "BB17",
+    "phase": 0.843,
+    "before_correlation": 0.5448762090913992
+  },
+  {
+    "id": "BB18",
+    "phase": 0.007,
+    "before_correlation": 0.9988158187000563
+  },
+  {
+    "id": "BB19",
+    "phase": 0.986,
+    "before_correlation": 0.9959940493723392
+  },
+  {
+    "id": "BB20",
+    "phase": 0.509,
+    "before_correlation": -0.8484454544465242
+  },
+  {
+    "id": "BB21",
+    "phase": 0.907,
+    "before_correlation": 0.8349747231660491
+  },
+  {
+    "id": "BB22",
+    "phase": 0.007,
+    "before_correlation": 0.9988158187000563
+  },
+  {
+    "id": "BB23",
+    "phase": 0.986,
+    "before_correlation": 0.9959940493723392
+  },
+  {
+    "id": "BB24",
+    "phase": 0.907,
+    "before_correlation": 0.8349747231660491
+  },
+  {
+    "id": "BB25",
+    "phase": 0.97,
+    "before_correlation": 0.9647437619320071
+  },
+  {
+    "id": "BB26",
+    "phase": 0.011,
+    "before_correlation": 0.996673524706676
+  },
+  {
+    "id": "BB27",
+    "phase": 0.96,
+    "before_correlation": 0.904868830814521
+  },
+  {
+    "id": "BB28",
+    "phase": 0.965,
+    "before_correlation": 0.9564936414898407
+  },
+  {
+    "id": "BB29",
+    "phase": 0.758,
+    "before_correlation": -0.1224162758472429
+  },
+  {
+    "id": "BB30",
+    "phase": 0.988,
+    "before_correlation": 0.9942421056525294
+  },
+  {
+    "id": "BB31",
+    "phase": 0.97,
+    "before_correlation": 0.9647437619320071
+  },
+  {
+    "id": "BB32",
+    "phase": 0.011,
+    "before_correlation": 0.996673524706676
+  },
+  {
+    "id": "BB33",
+    "phase": 0.753,
+    "before_correlation": -0.4882370301639612
+  },
+  {
+    "id": "BB34",
+    "phase": 0.954,
+    "before_correlation": 0.9305537626589574
+  },
+  {
+    "id": "BB35",
+    "phase": 0.09,
+    "before_correlation": 0.7904711330410332
+  },
+  {
+    "id": "BB36",
+    "phase": 0.595,
+    "before_correlation": -0.7824093134322512
+  },
+  {
+    "id": "BB37",
+    "phase": 0.753,
+    "before_correlation": -0.4882370301639612
+  },
+  {
+    "id": "BB38",
+    "phase": 0.954,
+    "before_correlation": 0.9305537626589574
+  },
+  {
+    "id": "BB39",
+    "phase": 0.09,
+    "before_correlation": 0.7904711330410332
+  },
+  {
+    "id": "BB40",
+    "phase": 0.595,
+    "before_correlation": -0.7824093134322512
+  },
+  {
+    "id": "BB41",
+    "phase": 0.79,
+    "before_correlation": 0.21989218448240694
+  },
+  {
+    "id": "BB42",
+    "phase": 0.628,
+    "before_correlation": -0.6779879783532322
+  },
+  {
+    "id": "BB43",
+    "phase": 0.932,
+    "before_correlation": 0.9005957648566577
+  },
+  {
+    "id": "BB44",
+    "phase": 0.196,
+    "before_correlation": 0.10964896614584785
+  },
+  {
+    "id": "BB45",
+    "phase": 0.078,
+    "before_correlation": 0.8537307872816485
+  },
+  {
+    "id": "BB46",
+    "phase": 0.79,
+    "before_correlation": 0.21989218448240694
+  },
+  {
+    "id": "BB47",
+    "phase": 0.196,
+    "before_correlation": 0.10964896614584785
+  },
+  {
+    "id": "BB48",
+    "phase": 0.078,
+    "before_correlation": 0.8537307872816485
+  }
+]

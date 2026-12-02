@@ -1,4 +1,5 @@
 #include "BassAdvanced.h"
+#include "BassDrawWave.h"
 
 #include <algorithm>
 #include <cmath>
@@ -127,29 +128,47 @@ double Lfo::random() noexcept
     return static_cast<double>(seed >> 8) / 8388608.0 - 1.0;
 }
 
-double Lfo::tick(int shape, double dt) noexcept
+double Lfo::tick(const BassSettings::AdvLfo& settings, double dt) noexcept
 {
+    const int shape = settings.shape;
+    // Envelope Mode: one cycle from the note's start, then the value it ended on
+    if (settings.envMode)
+    {
+        if (done)
+            return last;
+        if (phase + dt >= 1.0)
+        {
+            done = true;
+            dt = juce::jmax(0.0, 0.999999 - phase);
+        }
+    }
     const double before = phase;
     phase = wrap(phase + dt);
     const bool wrapped = phase < before;
     switch (shape)
     {
-        case 1: return 1.0 - 4.0 * std::abs(before - 0.5);
-        case 2: return 2.0 * before - 1.0;
-        case 3: return 1.0 - 2.0 * before;
-        case 4: return before < 0.5 ? 1.0 : -1.0;
+        case 1:
+        {
+            const double p = juce::jlimit(0.01, 0.99, static_cast<double>(settings.peak));
+            if (settings.peak == 0.5f)
+                return last = 1.0 - 4.0 * std::abs(before - 0.5); // the plain triangle, as before
+            return last = before < p ? -1.0 + 2.0 * before / p : 1.0 - 2.0 * (before - p) / (1.0 - p);
+        }
+        case 2: return last = 2.0 * before - 1.0;
+        case 3: return last = 1.0 - 2.0 * before;
+        case 4: return last = before < 0.5 ? 1.0 : -1.0;
         case 5:
             if (wrapped)
                 held = random();
-            return held;
+            return last = held;
         case 6:
             if (wrapped)
             {
                 from = to;
                 to = random();
             }
-            return from + (to - from) * (0.5 - 0.5 * std::cos(kPi * before));
-        default: return std::sin(kTwoPi * before);
+            return last = from + (to - from) * (0.5 - 0.5 * std::cos(kPi * before));
+        default: return last = std::sin(kTwoPi * before);
     }
 }
 
@@ -172,7 +191,10 @@ void Voice::setSettings(const BassSettings& settings) noexcept
 double Voice::lfoHz(const BassSettings::AdvLfo& l) const noexcept
 {
     const int sync = juce::jlimit(0, 8, l.sync);
-    return sync == 0 ? static_cast<double>(l.rateHz) : tempo / 60.0 / kSyncBeats[static_cast<size_t>(sync)];
+    if (sync == 0)
+        return static_cast<double>(l.rateHz);
+    const double hz = tempo / 60.0 / kSyncBeats[static_cast<size_t>(sync)];
+    return l.dotted ? hz / 1.5 : hz; // dotted: a cycle 1.5 x as long
 }
 
 void Voice::start(float newVelocity, int newNote, double newTempo) noexcept
@@ -193,14 +215,19 @@ void Voice::start(float newVelocity, int newNote, double newTempo) noexcept
             osc[i].phase[static_cast<size_t>(v)] = (v == 0 || !o.randomPhase) ? wrap(o.phase) : random01();
     }
     subPhase = 0.0; // a zero crossing of the sine: the sub starts without a click
+    elapsedSamples = 0;
+    lastLayerGain = 0.0;
     amp.level = 0.0;
     amp.start();
     filterEnv.level = modEnv.level = 0.0;
     filterEnv.start();
     modEnv.start();
     for (size_t i = 0; i < lfo.size(); ++i)
-        if (s.advLfo[i].retrigger)
+    {
+        if (s.advLfo[i].retrigger || s.advLfo[i].envMode) // Envelope Mode always starts with the note
             lfo[i].phase = 0.0;
+        lfo[i].done = false;
+    }
     for (auto& channel : svfA)
         channel.fill(0.0);
     for (auto& channel : svfB)
@@ -260,16 +287,29 @@ void Voice::updateControl(double hz) noexcept
     // coefficients glide over the block, so nothing steps
     std::array<double, BassSettings::NumModSources> src {};
     for (size_t i = 0; i < lfo.size(); ++i)
-        src[BassSettings::ModLfo1 + i] = lfo[i].tick(s.advLfo[i].shape, kControl * lfoHz(s.advLfo[i]) / sampleRate);
+        src[BassSettings::ModLfo1 + i] = lfo[i].tick(s.advLfo[i], kControl * lfoHz(s.advLfo[i]) / sampleRate);
     src[BassSettings::ModFilterEnv] = filterEnv.level;
     src[BassSettings::ModModEnv] = modEnv.level;
     src[BassSettings::ModAmpEnv] = amp.level;
     src[BassSettings::ModVelocity] = velocity;
     src[BassSettings::ModNote] = (note - 48) / 24.0;
+    // the LFOs' depth first (DestLfo1Depth ..): x (1 + amount * source), 0 .. 2; 1 when no slot targets it
+    std::array<double, 4> lfoDepth { 1.0, 1.0, 1.0, 1.0 };
+    for (const auto& m : s.advMod)
+        if (m.source > 0 && m.source < BassSettings::NumModSources
+            && m.dest >= BassSettings::DestLfo1Depth && m.dest <= BassSettings::DestLfo4Depth)
+            lfoDepth[static_cast<size_t>(m.dest - BassSettings::DestLfo1Depth)] += m.amount * src[static_cast<size_t>(m.source)];
+    for (auto& d : lfoDepth)
+        d = juce::jlimit(0.0, 2.0, d);
     std::array<double, BassSettings::NumModDests> mod {};
     for (const auto& m : s.advMod)
         if (m.source > 0 && m.source < BassSettings::NumModSources && m.dest > 0 && m.dest < BassSettings::NumModDests)
-            mod[static_cast<size_t>(m.dest)] += m.amount * src[static_cast<size_t>(m.source)];
+        {
+            const bool fromLfo = m.source >= BassSettings::ModLfo1 && m.source <= BassSettings::ModLfo4;
+            const double value = src[static_cast<size_t>(m.source)];
+            mod[static_cast<size_t>(m.dest)] += fromLfo ? m.amount * value * lfoDepth[static_cast<size_t>(m.source - BassSettings::ModLfo1)]
+                                                        : m.amount * value;
+        }
 
     const double pitchAll = mod[BassSettings::DestPitch] * 24.0;
     for (int i = 0; i < 3; ++i)
@@ -366,8 +406,10 @@ void Voice::tick(double hz, double gain, float& subOut, float& left, float& righ
             auto& ph = state.phase[static_cast<size_t>(v)];
             const double dt = c.dt[static_cast<size_t>(v)];
             const double t = pm != 0.0 ? wrap(ph + pm) : ph;
-            const double x = o.wave == BassSettings::AdvWavetable && tables != nullptr ? tables->read(c.table, c.wtPos.now, t, dt)
-                                                                                       : oscSample(o.wave, t, dt, c.shape);
+            const double x = i == 0 && s.advDrawA && s.drawWaveEnabled && s.drawnWave != nullptr
+                ? s.drawnWave->readHeld(t, dt, static_cast<double>(elapsedSamples) / sampleRate)
+                : (o.wave == BassSettings::AdvWavetable && tables != nullptr ? tables->read(c.table, c.wtPos.now, t, dt)
+                                                                           : oscSample(o.wave, t, dt, c.shape));
             ph += dt;
             if (ph >= 1.0)
                 ph -= 1.0;
@@ -411,6 +453,8 @@ void Voice::tick(double hz, double gain, float& subOut, float& left, float& righ
     }
     const double m = 0.5 * (aL + aR), sd = 0.5 * (aL - aR) * ctl.width.now;
     const double env = ampLevel * gain * ctl.mid.now;
+    lastLayerGain = env;
+    ++elapsedSamples;
     left += static_cast<float>((m + sd) * env);
     right += static_cast<float>((m - sd) * env);
 
@@ -446,6 +490,9 @@ void MidFx::reset() noexcept
 {
     satL.reset();
     satR.reset();
+    shapeX1.fill(0.0);
+    dcX1.fill(0.0);
+    dcY1.fill(0.0);
     for (auto& channel : lowCut)
         channel.fill({});
     for (auto& channel : bands)
@@ -471,6 +518,48 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
         p.mix = s.advFxDriveMix;
         satL.process(left, n, p);
         satR.process(right, n, p);
+    }
+    if (s.advFxShape > 0 && s.advFxShapeMix > 0.0005f)
+    {
+        // Hard Clip / Sine Fold / Rectify, first-order antiderivative anti-aliasing: y = (F(u) - F(u1)) / (u - u1)
+        const int shapeType = juce::jlimit(1, 3, s.advFxShape);
+        const double g = dbToGain(juce::jlimit(0.0, 36.0, static_cast<double>(s.advFxShapeDb)));
+        const double mix = juce::jlimit(0.0, 1.0, static_cast<double>(s.advFxShapeMix));
+        const auto f = [shapeType](double u)
+        {
+            switch (shapeType)
+            {
+                case 1: return juce::jlimit(-1.0, 1.0, u);
+                case 2: return std::sin(0.5 * kPi * u);
+                default: return std::abs(u);
+            }
+        };
+        const auto antiderivative = [shapeType](double u)
+        {
+            switch (shapeType)
+            {
+                case 1: return std::abs(u) <= 1.0 ? 0.5 * u * u : std::abs(u) - 0.5;
+                case 2: return -(2.0 / kPi) * std::cos(0.5 * kPi * u);
+                default: return 0.5 * u * std::abs(u);
+            }
+        };
+        const double dcCoef = 1.0 - kTwoPi * 10.0 / sampleRate; // Rectify's DC: a 10 Hz one-pole high-pass
+        float* data[2] = { left, right };
+        for (int c = 0; c < 2; ++c)
+            for (int i = 0; i < n; ++i)
+            {
+                const double x = data[c][i], u = g * x, u1 = shapeX1[static_cast<size_t>(c)];
+                double y = std::abs(u - u1) > 1.0e-6 ? (antiderivative(u) - antiderivative(u1)) / (u - u1) : f(0.5 * (u + u1));
+                shapeX1[static_cast<size_t>(c)] = u;
+                if (shapeType == 3)
+                {
+                    const double hp = y - dcX1[static_cast<size_t>(c)] + dcCoef * dcY1[static_cast<size_t>(c)];
+                    dcX1[static_cast<size_t>(c)] = y;
+                    dcY1[static_cast<size_t>(c)] = hp;
+                    y = hp;
+                }
+                data[c][i] = static_cast<float>((1.0 - mix) * x + mix * y);
+            }
     }
     if (s.lowCutHz > 0.5f)
     {
@@ -586,6 +675,16 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
             }
             left[i] = static_cast<float>(m + x);
             right[i] = static_cast<float>(m - x);
+        }
+    }
+    if (std::abs(s.advFxOutDb) > 0.001f)
+    {
+        // FX Output: the mids' level after every FX (2026-12-01)
+        const auto g = static_cast<float>(dbToGain(juce::jlimit(-36.0, 24.0, static_cast<double>(s.advFxOutDb))));
+        for (int i = 0; i < n; ++i)
+        {
+            left[i] *= g;
+            right[i] *= g;
         }
     }
 }

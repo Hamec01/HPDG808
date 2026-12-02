@@ -7,9 +7,10 @@
 
 namespace bbg
 {
-std::shared_ptr<const BassDrawWave> Bass808Reference::resynthesize() const
+std::shared_ptr<const BassDrawWave> Bass808Reference::resynthesize(double knownRootHz) const
 {
-    const double root = BassSample::detectRootHz(points, rate);
+    const bool fixedRoot = knownRootHz >= 25.0 && knownRootHz <= 400.0;
+    const double root = fixedRoot ? knownRootHz : BassSample::detectRootHz(points, rate);
     if (root < 25.0 || root > 400.0) return nullptr;
     float globalPeak = 0.0f;
     for (float x : points) globalPeak = std::max(globalPeak, std::abs(x));
@@ -26,12 +27,15 @@ std::shared_ptr<const BassDrawWave> Bass808Reference::resynthesize() const
         const double a = crossings[c];
         size_t next = c + 1;
         // The attack can have a steep pitch drop. The body stays near the preceding period.
-        if (a / rate > 0.10)
+        // An explicitly measured root also protects a second-harmonic-heavy attack from
+        // locking the entire resynthesis to a half-period. Automatic references keep their old path.
+        if (fixedRoot || a / rate > 0.10)
         {
-            double best = std::abs(crossings[next] - a - previousPeriod);
-            for (size_t j = next + 1; j < crossings.size() && crossings[j] - a < previousPeriod * 1.6; ++j)
+            const double wantedPeriod = fixedRoot ? rate / root : previousPeriod;
+            double best = std::abs(crossings[next] - a - wantedPeriod);
+            for (size_t j = next + 1; j < crossings.size() && crossings[j] - a < wantedPeriod * 1.6; ++j)
             {
-                const double error = std::abs(crossings[j] - a - previousPeriod);
+                const double error = std::abs(crossings[j] - a - wantedPeriod);
                 if (error < best) { best = error; next = j; }
             }
         }
@@ -113,7 +117,7 @@ bool Bass808Reference::fitEnvelope(Envelope& result) const
     return true;
 }
 
-bool Bass808Reference::findCycle(double start, double window, Cycle& result) const
+bool Bass808Reference::findCycle(double start, double window, Cycle& result, double knownRootHz) const
 {
     if (points.empty() || !std::isfinite(start) || !std::isfinite(window))
         return false;
@@ -134,7 +138,8 @@ bool Bass808Reference::findCycle(double start, double window, Cycle& result) con
         return points[a] + (at - a) * (points[b] - points[a]);
     };
     // Analyze bounded overlapping sections, then score actual adjacent cycles in the source.
-    const double section = std::min(0.24, end - start);
+    const bool knownRoot = std::isfinite(knownRootHz) && knownRootHz >= 25.0 && knownRootHz <= 400.0;
+    const double section = std::min(knownRoot ? 0.16 : 0.24, end - start);
     if (section < 0.08)
         return false;
     for (int part = 0; part < 9; ++part)
@@ -143,7 +148,7 @@ bool Bass808Reference::findCycle(double start, double window, Cycle& result) con
         const auto first = static_cast<size_t>(from * rate);
         const auto last = std::min(points.size(), static_cast<size_t>((from + section) * rate));
         const std::vector<float> segment(points.begin() + first, points.begin() + last);
-        const double hz = BassSample::detectRootHz(segment, rate);
+        const double hz = knownRoot ? knownRootHz : BassSample::detectRootHz(segment, rate);
         if (hz < 25.0 || hz > 400.0)
             continue;
         const double period = rate / hz;

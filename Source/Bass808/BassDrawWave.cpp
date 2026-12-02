@@ -38,6 +38,17 @@ double BassDrawWave::read(double phase, double increment, double seconds) const 
     return (a + t * (b - a)) * fadeIn * fadeOut;
 }
 
+double BassDrawWave::readHeld(double phase, double increment, double seconds) const noexcept
+{
+    if (sequence.empty()) return read(phase, increment);
+    if (seconds < sequence.front().time) return 0.0;
+    const auto i = frameAt(seconds), j = std::min(i + 1, sequence.size() - 1);
+    const double t = i == j ? 0.0 : std::clamp((seconds - sequence[i].time) / (sequence[j].time - sequence[i].time), 0.0, 1.0);
+    const double a = frameWaves[i]->read(phase, increment) * sequence[i].gain;
+    const double b = frameWaves[j]->read(phase, increment) * sequence[j].gain;
+    return (a + t * (b - a)) * std::min(1.0, seconds / 0.001);
+}
+
 std::shared_ptr<const BassDrawWave> BassDrawWave::editFrame(size_t index, const Points& points) const
 {
     if (sequence.empty()) return std::make_shared<const BassDrawWave>(points);

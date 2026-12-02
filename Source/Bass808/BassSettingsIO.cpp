@@ -1,6 +1,7 @@
 #include "BassSettingsIO.h"
 #include "BassDrawWave.h"
 #include "BassAdvancedParams.h"
+#include <cmath>
 
 namespace bbg
 {
@@ -202,6 +203,7 @@ bool writeBassPreset(const juce::File& file, const BassPresetFile& preset)
     {
         juce::ValueTree sampleNode(kSampleNode);
         sampleNode.setProperty("name", preset.sample->name, nullptr);
+        sampleNode.setProperty("rootHz", preset.sample->rootHz, nullptr);
         sampleNode.setProperty("wav", preset.sample->toWavMemory().toBase64Encoding(), nullptr);
         root.appendChild(sampleNode, nullptr);
     }
@@ -214,20 +216,30 @@ bool writeBassPreset(const juce::File& file, const BassPresetFile& preset)
 
 std::optional<BassPresetFile> readBassPreset(const juce::File& file)
 {
-    const auto xml = juce::XmlDocument::parse(file);
+    juce::MemoryBlock data;
+    if (!file.loadFileAsData(data)) return std::nullopt;
+    auto preset = readBassPresetData(data.getData(), data.getSize());
+    if (preset && preset->name.isEmpty()) preset->name = file.getFileNameWithoutExtension();
+    return preset;
+}
+
+std::optional<BassPresetFile> readBassPresetData(const void* data, size_t size)
+{
+    const auto xml = juce::XmlDocument::parse(juce::String::fromUTF8(static_cast<const char*>(data), static_cast<int>(size)));
     if (xml == nullptr)
         return std::nullopt;
     const auto root = juce::ValueTree::fromXml(*xml);
     if (!root.hasType(kPresetNode))
         return std::nullopt;
     BassPresetFile preset;
-    preset.name = root.getProperty("name", file.getFileNameWithoutExtension()).toString();
+    preset.name = root.getProperty("name").toString();
     preset.settings = bassSettingsFromTree(root.getChildWithName(kSettingsNode));
     if (const auto sampleNode = root.getChildWithName(kSampleNode); sampleNode.isValid())
     {
         juce::MemoryBlock wav;
+        const double rootHz = static_cast<double>(sampleNode.getProperty("rootHz", 0.0));
         if (wav.fromBase64Encoding(sampleNode.getProperty("wav").toString()))
-            preset.sample = BassSample::fromWavMemory(wav, sampleNode.getProperty("name").toString(), {});
+            preset.sample = BassSample::fromWavMemory(wav, sampleNode.getProperty("name").toString(), {}, rootHz);
     }
     return preset;
 }

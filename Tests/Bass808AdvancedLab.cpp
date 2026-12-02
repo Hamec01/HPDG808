@@ -72,8 +72,6 @@ int runAdvancedRender(const juce::File& spec, const juce::File& out, double bpm)
     juce::StringArray lines;
     lines.addLines(spec.loadFileAsString());
     juce::String table = "name\trms_db\tpeak_db\tsub\tlowmid\tmid\thigh\tside_mid_db\tside_mid_sub_db\tcorr\tpitch_cents\trt_factor\n";
-    const double rate = 48000.0;
-    const int block = 256;
     int rendered = 0;
     for (const auto& raw : lines)
     {
@@ -83,12 +81,33 @@ int runAdvancedRender(const juce::File& spec, const juce::File& out, double bpm)
         const auto fields = juce::StringArray::fromTokens(line, "|", "");
         if (fields.size() < 2)
             continue;
+        const auto format = juce::StringArray::fromTokens(fields.size()>4 ? fields[4] : "48000:256", ":", "");
+        const double rate = format.size()>0 ? format[0].getDoubleValue() : 48000.0;
+        const int block = format.size()>1 ? format[1].getIntValue() : 256;
+        if (rate<8000 || rate>192000 || block<16 || block>4096) return 2;
         const auto name = fields[0].trim();
-        const auto settings = settingsFrom(fields[1]);
+        auto settings = settingsFrom(fields[1]);
+        std::optional<BassPresetFile> patch;
+        if (fields[1].trim().startsWithChar('@'))
+        {
+            patch = readBassPreset(juce::File(fields[1].trim().substring(1)));
+            if (!patch) { std::fprintf(stderr, "Cannot load patch: %s\n", fields[1].toRawUTF8()); return 1; }
+            settings = patch->settings;
+        }
+        if (fields.size() > 3)
+        {
+            auto tree = bassSettingsToTree(settings);
+            for (const auto& pair : juce::StringArray::fromTokens(fields[3], " ", ""))
+                if (pair.containsChar('='))
+                    tree.setProperty(juce::Identifier(pair.upToFirstOccurrenceOf("=", false, false)),
+                                     pair.fromFirstOccurrenceOf("=", false, false).getDoubleValue(), nullptr);
+            settings = bassSettingsFromTree(tree);
+        }
         const auto phrase = parsePhrase(fields.size() > 2 ? fields[2].trim() : juce::String());
 
         Bass808Processor bass;
         bass.setPlayConfigDetails(0, 2, rate, block);
+        if (patch) bass.setSampleDirect(patch->sample);
         bass.writeSettings(settings);
         bass.prepareToPlay(rate, block);
         double endBeat = 0.0;

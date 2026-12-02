@@ -51,9 +51,9 @@ struct Bass808Reference
     juce::ValueTree toTree() const;
     static std::shared_ptr<const Bass808Reference> fromTree(const juce::ValueTree&);
     struct Cycle { BassDrawWave::Points points {}; double start = 0.0, seconds = 0.0; };
-    bool findCycle(double start, double window, Cycle&) const;
+    bool findCycle(double start, double window, Cycle&, double knownRootHz = 0.0) const;
     struct Envelope { float attackMs = 2.0f, holdSeconds = 0.0f, decaySeconds = 0.1f; };
     bool fitEnvelope(Envelope&) const;
-    std::shared_ptr<const BassDrawWave> resynthesize() const;
+    std::shared_ptr<const BassDrawWave> resynthesize(double knownRootHz = 0.0) const;
 };
 } // namespace bbg

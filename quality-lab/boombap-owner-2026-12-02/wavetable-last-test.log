@@ -1,0 +1,49 @@
+Start testing: Dec 02 01:41 Финляндия (зима)
+----------------------------------------------------------
+8/11 Testing: HPDG808_Wavetable
+8/11 Test: HPDG808_Wavetable
+Command: "D:/HamloProd VST/_build/808/Release/HPDG_Bass808Snapshot.exe" "--wavetable-check"
+Directory: D:/HamloProd VST/_build/808
+"HPDG808_Wavetable" start time: Dec 02 01:41 Финляндия (зима)
+Output:
+----------------------------------------------------------
+tables built in 132 ms
+   worst so far: Basic Shapes pos 0.0 MIDI 36: -87.8 dB off the harmonics
+   worst so far: Basic Shapes pos 0.0 MIDI 48: -87.3 dB off the harmonics
+   worst so far: Basic Shapes pos 0.0 MIDI 72: -86.5 dB off the harmonics
+   worst so far: Basic Shapes pos 0.0 MIDI 96: -86.4 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 36: -81.5 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 48: -79.0 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 60: -76.3 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 72: -73.2 dB off the harmonics
+   worst so far: Basic Shapes pos 1.0 MIDI 60: -73.0 dB off the harmonics
+   worst so far: Basic Shapes pos 1.0 MIDI 72: -70.0 dB off the harmonics
+   worst so far: Harmonic Sweep pos 0.5 MIDI 72: -68.1 dB off the harmonics
+   worst so far: Harmonic Sweep pos 1.0 MIDI 72: -67.8 dB off the harmonics
+   worst so far: PWM pos 1.0 MIDI 60: -66.8 dB off the harmonics
+   worst so far: PWM pos 1.0 MIDI 72: -60.6 dB off the harmonics
+   worst so far: Hard Sync pos 1.0 MIDI 72: -56.1 dB off the harmonics
+   worst so far: Vowel pos 0.5 MIDI 72: -54.6 dB off the harmonics
+[ok] 1 every table, Position and note: off-harmonic energy under -50 dB (no aliasing)
+   frame peaks within 0.000 of 1
+[ok] 2 every frame peaks at 1: a Position sweep keeps its level
+   Kick Pulse: largest step still 0.1111, swept 0.1105
+[ok] 3 a Position sweep makes no step
+   Harmonic Sweep: largest step still 0.1496, swept 0.1492
+[ok] 3 a Position sweep makes no step
+   Fold: largest step still 0.0539, swept 0.0539
+[ok] 3 a Position sweep makes no step
+   sub: H3 0.490 H5 0.060, everything else -87.6 dB
+[ok] 4 the sub's 3rd / 5th harmonics exact
+   3 wavetable oscillators x 7 voices: 40.6 x real time (2.46 % of a core)
+[ok] 5 21 wavetable voices render over 20 x real time
+PASS
+<end of output>
+Test time =   1.67 sec
+----------------------------------------------------------
+Test Passed.
+"HPDG808_Wavetable" end time: Dec 02 01:41 Финляндия (зима)
+"HPDG808_Wavetable" time elapsed: 00:00:01
+----------------------------------------------------------
+
+End testing: Dec 02 01:41 Финляндия (зима)

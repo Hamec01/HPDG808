@@ -1,0 +1,23 @@
+Test project D:/HamloProd VST/_build/808
+    Start 1: HPDG808_PresetBrowser
+1/9 Test #1: HPDG808_PresetBrowser ............   Passed    8.09 sec
+    Start 2: HPDG808_DrawWave
+2/9 Test #2: HPDG808_DrawWave .................   Passed    1.21 sec
+    Start 3: HPDG808_SynthTimeline
+3/9 Test #3: HPDG808_SynthTimeline ............   Passed    1.20 sec
+    Start 4: HPDG808_AutoGrid
+4/9 Test #4: HPDG808_AutoGrid .................   Passed    1.43 sec
+    Start 5: HPDG808_OscB
+5/9 Test #5: HPDG808_OscB .....................   Passed   24.42 sec
+    Start 6: HPDG808_Memphis
+6/9 Test #6: HPDG808_Memphis ..................   Passed   20.50 sec
+    Start 7: HPDG808_Trio
+7/9 Test #7: HPDG808_Trio .....................   Passed    0.56 sec
+    Start 8: HPDG808_OwnerEngine
+8/9 Test #8: HPDG808_OwnerEngine ..............   Passed    1.45 sec
+    Start 9: HPDG808_OwnerFactory
+9/9 Test #9: HPDG808_OwnerFactory .............   Passed    0.77 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =  59.65 sec
