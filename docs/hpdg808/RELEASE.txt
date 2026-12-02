@@ -1,9 +1,39 @@
-HPDG 808 1.1.0
+HPDG 808 1.2.0
 HamloProd bass instrument - Windows 10/11 x64 - VST3 and Standalone
 
 HPDG 808 is the 808 and bass engine from HPDG, now as its own instrument.
 Play it from any MIDI keyboard or piano roll, shape the sound, and drag the
 finished bass one-shot straight into your DAW.
+
+WHAT IS NEW IN 1.2.0
+This is the biggest update of HPDG 808 so far. The Classic 808 engine you
+know is still there; next to it sits a whole new bass synth.
+- ADVANCED engine (ADVANCED tab): three oscillators with unison, detune and
+  spread, a separate sub oscillator, two filters (serial or parallel),
+  amp, filter and mod envelopes, four LFOs with tempo sync, dotted values and an
+  envelope mode, an 8-slot modulation matrix and a mid-range FX chain with
+  its own output level. Mono Below keeps the low end mono, and a safety
+  ceiling keeps the output clean.
+- Wavetable oscillator and sub harmonics (3rd / 5th): pulse basses, Reese,
+  growls and vowel-like mids, with a sub that stays solid under them.
+- Low Cut knob (FILTER / FX) to clean the bottom of a mid bass.
+- TRIO (Standalone): one instance plays three bass parts at once - MIDI
+  channel 1 your edited sound, channel 2 a Mid preset, channel 3 a Stab.
+- New presets (245 in total):
+  - Drum & Bass Dancefloor: 25 subs, Reese / acid / FM mids and stabs;
+  - Drum & Bass Liquid: 20 warm, round basses;
+  - Drum & Bass Jump-Up: 14 bouncy mids, wobbles and stabs;
+  - Memphis Trap: six new M808s with the dirty Memphis character;
+  - Boom Bap: 48 new layered 808s - a resynthesised 808 with its own
+    sample layer, made to sit in a rap mix and stay audible on small
+    speakers.
+- Boom Bap and Trap presets retuned by ear for laptops and phones: clean
+  saturation instead of buzz, matched levels.
+- Export WAV / Drag: one-shots of the new layered sounds end naturally
+  instead of running to 10 seconds, and every factory preset peaks below
+  0 dBFS.
+- Projects and presets from 1.0 and 1.1 still open; presets on the
+  Classic engine sound as before.
 
 WHAT IS NEW IN 1.1.0
 - Sound Library: click the preset name to search 212 sounds by name, genre,
@@ -41,7 +71,7 @@ WHAT IS NEW IN 1.1.0
   and Release knobs are no longer cut off.
 
 WHAT IS INSIDE
-- 212 factory presets by genre and substyle: Boom Bap, Trap, Rap, Drill,
+- 245 factory presets by genre and substyle: Boom Bap, Trap, Rap, Drill,
   Drum & Bass, Techno, Atmospheric, four utility subs and 12 Trap / Drill
   voicings; 35 section presets.
 - An 808 synth: Sine, Triangle, Saw, Square and Reese waves, a sub oscillator,
@@ -72,5 +102,5 @@ Standalone:  C:\Program Files\HamloProd\HPDG 808\HPDG 808.exe
 Guide:       Start menu -> HamloProd -> HPDG 808 Guide
 
 HPDG users: the same engine, presets and MASTER are inside HPDG's Sub808 lane,
-and from HPDG 0.1.0 Beta 9 the lane's editor has everything new in 1.1.0.
+and from HPDG 0.1.0 Beta 10 the lane's editor has everything new in 1.2.0.
 Your own presets (Save) are shared by both, in Documents\HamloProd\Bass808 Presets.

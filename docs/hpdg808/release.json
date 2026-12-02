@@ -1,10 +1,10 @@
 {
   "product": "hpdg808",
-  "version": "1.1.0",
-  "title": "HPDG 808 1.1.0",
-  "notes": "HPDG 808 1.1.0: Sound Library with search, filters and favorites; 35 section presets that change one tab and keep the rest; OSC B harmonics for small speakers; Draw Wave; LOAD REF + AUTO DRAW rebuilds a reference 808 as editable wave frames; SYNTH preview with PLAY and scrub; 12 new Trap / Drill voicings (212 presets). Projects and presets from 1.0 sound exactly as before.",
+  "version": "1.2.0",
+  "title": "HPDG 808 1.2.0",
+  "notes": "HPDG 808 1.2.0: the new ADVANCED engine (three oscillators with unison, separate sub, two filters, four LFOs, 8-slot modulation matrix, mid FX, Mono Below), wavetable oscillator and sub harmonics, Low Cut, TRIO in the Standalone; 245 presets with new DnB Dancefloor, Liquid and Jump-Up, Memphis M808 and 48 layered Boom Bap sounds; exported one-shots end naturally, every factory preset peaks below 0 dBFS.",
   "page": "https://hamloprod.org/en/vst/hpdg808",
-  "objectKey": "hpdg808/HPDG808_Setup_1.1.0.exe",
-  "sha256": "78d8d9de811f2a4c006f6865bd697aa9052ded96780b45a3fc53472869424097",
-  "size": 23379834
+  "objectKey": "hpdg808/HPDG808_Setup_1.2.0.exe",
+  "sha256": "3b3585ce5efdde16aeb2638ac593616238a55e23434cf889e775bad10dd3fff5",
+  "size": 25666734
 }

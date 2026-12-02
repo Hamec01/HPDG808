@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$SkipBuild, [string]$CompilerPath, [switch]$TestInstaller)
+param([switch]$SkipBuild, [string]$CompilerPath, [switch]$TestInstaller, [string]$BuildDir = 'build')
 # HPDG 808 installer (VST3 + Standalone): Releases\HPDG808_Setup_<version>.exe and its SHA-256.
 # Needs CMake and Visual Studio C++; the signed VC++ Runtime and Inno Setup 6.7.3 are fetched into build\ by
 # Installer\Build-Beta.ps1's rules (the same files are reused when they are there).
@@ -37,13 +37,13 @@ try {
         }
     }
     if (!$SkipBuild) {
-        & cmake -S $repoDir -B build
+        & cmake -S $repoDir -B $BuildDir
         if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed.' }
-        & cmake --build build --config Release --target HPDG808_VST3 HPDG808_Standalone --parallel 4
+        & cmake --build $BuildDir --config Release --target HPDG808_VST3 HPDG808_Standalone --parallel 4
         if ($LASTEXITCODE -ne 0) { throw 'HPDG 808 build failed.' }
     }
-    $bundleDir = Join-Path $repoDir 'build\HPDG808_artefacts\Release\VST3\HPDG 808.vst3'
-    $standalone = Join-Path $repoDir 'build\HPDG808_artefacts\Release\Standalone\HPDG 808.exe'
+    $bundleDir = Join-Path (Join-Path $repoDir $BuildDir) 'HPDG808_artefacts\Release\VST3\HPDG 808.vst3'
+    $standalone = Join-Path (Join-Path $repoDir $BuildDir) 'HPDG808_artefacts\Release\Standalone\HPDG 808.exe'
     if (!(Test-Path -LiteralPath (Join-Path $bundleDir 'Contents\x86_64-win\HPDG 808.vst3'))) { throw 'VST3 binary missing.' }
     if (!(Test-Path -LiteralPath $standalone)) { throw 'Standalone missing.' }
 
