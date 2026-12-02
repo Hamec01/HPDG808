@@ -30,11 +30,14 @@ namespace bbg
 //   -> bus: the saturator (BassSaturator: HamloMag's Classic, Tape, Tube, Iron, Germanium, Vinyl curves), dry / wet
 //
 // The measurements behind the presets: docs/audit/BASS808_CORPUS.md.
+struct BassPresetContent;
 struct BassPreset
 {
     const char* genre;
     const char* name;
     BassSettings settings;
+    std::shared_ptr<const BassSample> sample {}; // factory-owned layered patches; null for synth-only sounds
+    std::shared_ptr<const BassPresetContent> content {}; // prepared serialized data, shared by HPDG project snapshots
 };
 
 // 205 factory sounds by genre and substyle (tools/bass_presets.py; Source/Bass808/BassFactoryPresets.inc).

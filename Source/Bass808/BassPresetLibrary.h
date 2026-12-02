@@ -111,6 +111,18 @@ inline juce::StringArray bassPresetCharacters(const BassSettings& s, const juce:
 {
     juce::StringArray tags;
     const auto has = [&](const char* word) { return name.containsIgnoreCase(word); };
+    if (s.engine == BassSettings::Advanced && (s.advDrawA || s.advSampleOn))
+    {
+        if (s.advFxDriveModel == 0 || s.advFxDriveDb < 4) tags.add("Clean");
+        if (s.advFxDriveModel == 2 || s.advFxDriveModel == 3 || has("warm") || has("amber") || has("oak")) tags.add("Warm");
+        if (s.advCutoffA < 1600 || has("dusk") || has("night") || has("felt")) tags.add("Dark");
+        if (s.advAmpEnv.attackMs >= 5 || has("soft") || has("mellow") || has("quiet")) tags.add("Soft");
+        if (s.advAmpEnv.attackMs <= 2 && (has("knock") || has("knuckle") || has("brick"))) tags.add("Punchy");
+        if (has("raw") || (s.advFxDriveDb >= 8 && s.advFxDriveMix > .2f)) tags.add("Gritty");
+        if (s.advAmpEnv.releaseMs <= 50 && s.advAmpEnv.sustain < .95f) tags.add("Short");
+        if (s.advAmpEnv.sustain >= .95f && s.advAmpEnv.releaseMs >= 70) tags.add("Long");
+        return tags;
+    }
     if (has("clean") || (s.saturation < .3f && s.satDriveDb < 4 && s.oscBLevelDb < -18)) tags.add("Clean");
     if (has("warm") || (s.bias > .06f && s.toneHz < 2000) || s.satModel == 2 || s.satModel == 3) tags.add("Warm");
     if (has("dark") || juce::jmin(s.toneHz, s.cutoffHz) < 700) tags.add("Dark");

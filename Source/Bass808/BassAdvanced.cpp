@@ -1,4 +1,5 @@
 #include "BassAdvanced.h"
+#include "BassDrawWave.h"
 
 #include <algorithm>
 #include <cmath>
@@ -214,6 +215,8 @@ void Voice::start(float newVelocity, int newNote, double newTempo) noexcept
             osc[i].phase[static_cast<size_t>(v)] = (v == 0 || !o.randomPhase) ? wrap(o.phase) : random01();
     }
     subPhase = 0.0; // a zero crossing of the sine: the sub starts without a click
+    elapsedSamples = 0;
+    lastLayerGain = 0.0;
     amp.level = 0.0;
     amp.start();
     filterEnv.level = modEnv.level = 0.0;
@@ -403,8 +406,10 @@ void Voice::tick(double hz, double gain, float& subOut, float& left, float& righ
             auto& ph = state.phase[static_cast<size_t>(v)];
             const double dt = c.dt[static_cast<size_t>(v)];
             const double t = pm != 0.0 ? wrap(ph + pm) : ph;
-            const double x = o.wave == BassSettings::AdvWavetable && tables != nullptr ? tables->read(c.table, c.wtPos.now, t, dt)
-                                                                                       : oscSample(o.wave, t, dt, c.shape);
+            const double x = i == 0 && s.advDrawA && s.drawWaveEnabled && s.drawnWave != nullptr
+                ? s.drawnWave->readHeld(t, dt, static_cast<double>(elapsedSamples) / sampleRate)
+                : (o.wave == BassSettings::AdvWavetable && tables != nullptr ? tables->read(c.table, c.wtPos.now, t, dt)
+                                                                           : oscSample(o.wave, t, dt, c.shape));
             ph += dt;
             if (ph >= 1.0)
                 ph -= 1.0;
@@ -448,6 +453,8 @@ void Voice::tick(double hz, double gain, float& subOut, float& left, float& righ
     }
     const double m = 0.5 * (aL + aR), sd = 0.5 * (aL - aR) * ctl.width.now;
     const double env = ampLevel * gain * ctl.mid.now;
+    lastLayerGain = env;
+    ++elapsedSamples;
     left += static_cast<float>((m + sd) * env);
     right += static_cast<float>((m - sd) * env);
 

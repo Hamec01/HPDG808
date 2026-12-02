@@ -24,7 +24,7 @@ struct BassSample
     // Reads WAV / AIFF / FLAC / MP3 (mixed to mono, at most kMaxSeconds). nullptr and `error` on failure.
     static std::shared_ptr<const BassSample> fromFile(const juce::File& file, juce::String& error);
     // The copy kept in the plugin state (a 24-bit WAV in memory).
-    static std::shared_ptr<const BassSample> fromWavMemory(const juce::MemoryBlock& wav, const juce::String& name, const juce::String& path);
+    static std::shared_ptr<const BassSample> fromWavMemory(const juce::MemoryBlock& wav, const juce::String& name, const juce::String& path, double knownRootHz = 0.0);
     juce::MemoryBlock toWavMemory() const;
     static std::shared_ptr<const BassSample> fromBuffer(std::vector<float> mono, double sampleRate, const juce::String& name);
 

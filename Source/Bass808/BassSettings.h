@@ -207,6 +207,9 @@ struct BassSettings
     float advWidth = 1.0f;        // 0 mono .. 2: the mids' side level
     float advMonoHz = 0.0f;       // the mids' side under this is taken out (12 dB / oct): a mono low-mid; 0 off
     float advMidDb = 0.0f;        // the mids' level against the sub
+    // Opt-in extensions: older Advanced patches keep their exact oscillator and sample behavior.
+    bool advDrawA = false;        // OSC A reads the shared band-limited Draw Wave / reference frames
+    bool advSampleOn = false;     // sample layer follows the Advanced amp envelope and mono note lifecycle
 
     // play
     int mode = Glide;

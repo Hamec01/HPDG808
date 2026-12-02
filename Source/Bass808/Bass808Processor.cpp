@@ -487,6 +487,7 @@ juce::String Bass808Processor::presetName() const
 
 void Bass808Processor::setSampleDirect(std::shared_ptr<const BassSample> sample)
 {
+    factorySample.store(false, std::memory_order_relaxed);
     retire(engine.getSample());
     engine.setSample(std::move(sample));
 }
@@ -496,7 +497,15 @@ void Bass808Processor::applyPreset(int index)
     userPresetName = {};
     const auto& list = programs();
     currentPreset = juce::jlimit(0, static_cast<int>(list.size()) - 1, index);
-    auto settings = list[static_cast<size_t>(currentPreset)].settings;
+    const auto& preset = list[static_cast<size_t>(currentPreset)];
+    auto settings = preset.settings;
+    if (preset.sample != nullptr)
+    {
+        setSampleDirect(preset.sample);
+        factorySample.store(true, std::memory_order_relaxed);
+    }
+    else if (factorySample.load(std::memory_order_relaxed))
+        clearSample();
     if (getSample() != nullptr && settings.sampleLevelDb <= -59.5f)
     {
         // a loaded sample stays where the user put it: the synth presets keep the sample layer's settings
@@ -513,6 +522,7 @@ void Bass808Processor::applyPreset(int index)
         settings.sampleFollow = now.sampleFollow;
         settings.sampleReverse = now.sampleReverse;
         settings.sampleInvert = now.sampleInvert;
+        settings.advSampleOn = now.advSampleOn;
     }
     writeSettings(settings);
     apvts.state.setProperty("preset", currentPreset, nullptr);
@@ -530,6 +540,7 @@ bool Bass808Processor::loadSample(const juce::File& file, juce::String& error)
     auto sample = BassSample::fromFile(file, error);
     if (sample == nullptr)
         return false;
+    factorySample.store(false, std::memory_order_relaxed);
     retire(engine.getSample());
     engine.setSample(std::move(sample));
     setParameter("smpStart", 0.0f);
@@ -542,6 +553,7 @@ bool Bass808Processor::loadSample(const juce::File& file, juce::String& error)
 
 void Bass808Processor::clearSample()
 {
+    factorySample.store(false, std::memory_order_relaxed);
     retire(engine.getSample());
     engine.setSample(nullptr);
 }
@@ -745,6 +757,7 @@ juce::AudioProcessorEditor* Bass808Processor::createEditor()
 void Bass808Processor::getStateInformation(juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
+    state.setProperty("factoryContentVersion", 1, nullptr);
     state.setProperty("manualBpm", manualBpm.load(), nullptr);
     state.setProperty("gridSnap", snapDivision(), nullptr);
     writeDrawWave(state, getDrawWave());
@@ -762,6 +775,8 @@ void Bass808Processor::getStateInformation(juce::MemoryBlock& destData)
         juce::ValueTree child("Sample");
         child.setProperty("name", sample->name, nullptr);
         child.setProperty("path", sample->path, nullptr);
+        child.setProperty("rootHz", sample->rootHz, nullptr);
+        child.setProperty("factory", factorySample.load(std::memory_order_relaxed), nullptr);
         child.setProperty("wav", sample->toWavMemory().toBase64Encoding(), nullptr);
         state.appendChild(child, nullptr);
     }
@@ -778,11 +793,14 @@ void Bass808Processor::setStateInformation(const void* data, int sizeInBytes)
     setManualTempo(static_cast<double>(state.getProperty("manualBpm", 120.0)));
     setSnapDivision(static_cast<int>(state.getProperty("gridSnap", 0)));
     std::shared_ptr<const BassSample> sample;
+    bool restoredFactorySample = false;
     if (auto child = state.getChildWithName("Sample"); child.isValid())
     {
         juce::MemoryBlock wav;
+        const double rootHz = static_cast<double>(child.getProperty("rootHz", 0.0));
         if (wav.fromBase64Encoding(child.getProperty("wav").toString()))
-            sample = BassSample::fromWavMemory(wav, child.getProperty("name").toString(), child.getProperty("path").toString());
+            sample = BassSample::fromWavMemory(wav, child.getProperty("name").toString(), child.getProperty("path").toString(), rootHz);
+        restoredFactorySample = sample != nullptr && static_cast<bool>(child.getProperty("factory", false));
         state.removeChild(child, nullptr);
     }
     const auto guide = state.getChildWithName("WaveReference");
@@ -830,8 +848,13 @@ void Bass808Processor::setStateInformation(const void* data, int sizeInBytes)
     setDrawWave(std::move(wave));
     apvts.replaceState(state);
     currentPreset = juce::jlimit(0, getNumPrograms() - 1, static_cast<int>(apvts.state.getProperty("preset", 0)));
+    // An old project retains its stored sound; the new bank's name must not pretend it is that new patch.
+    if (!state.hasProperty("factoryContentVersion") && userPresetName.isEmpty()
+        && juce::String(programs()[static_cast<size_t>(currentPreset)].genre) == "Boom Bap")
+        userPresetName = "Saved Boom Bap Sound";
     retire(engine.getSample());
     engine.setSample(std::move(sample));
+    factorySample.store(restoredFactorySample, std::memory_order_relaxed);
 }
 } // namespace bbg
 

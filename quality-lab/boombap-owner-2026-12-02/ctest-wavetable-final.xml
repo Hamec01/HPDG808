@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-MSBuild"
+	tests="1"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="DESKTOP-NBIA37O"
+	time="1"
+	timestamp="2026-12-02T01:41:38"
+	>
+	<testcase name="HPDG808_Wavetable" classname="HPDG808_Wavetable" time="1.67427" status="run">
+		<properties/>
+		<system-out>tables built in 132 ms
+   worst so far: Basic Shapes pos 0.0 MIDI 36: -87.8 dB off the harmonics
+   worst so far: Basic Shapes pos 0.0 MIDI 48: -87.3 dB off the harmonics
+   worst so far: Basic Shapes pos 0.0 MIDI 72: -86.5 dB off the harmonics
+   worst so far: Basic Shapes pos 0.0 MIDI 96: -86.4 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 36: -81.5 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 48: -79.0 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 60: -76.3 dB off the harmonics
+   worst so far: Basic Shapes pos 0.5 MIDI 72: -73.2 dB off the harmonics
+   worst so far: Basic Shapes pos 1.0 MIDI 60: -73.0 dB off the harmonics
+   worst so far: Basic Shapes pos 1.0 MIDI 72: -70.0 dB off the harmonics
+   worst so far: Harmonic Sweep pos 0.5 MIDI 72: -68.1 dB off the harmonics
+   worst so far: Harmonic Sweep pos 1.0 MIDI 72: -67.8 dB off the harmonics
+   worst so far: PWM pos 1.0 MIDI 60: -66.8 dB off the harmonics
+   worst so far: PWM pos 1.0 MIDI 72: -60.6 ...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+</testsuite>

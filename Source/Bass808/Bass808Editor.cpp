@@ -38,7 +38,8 @@ public:
                 return keep.back()->toRawUTF8();
             };
             return std::make_unique<Page>(state, std::vector<Page::Group> {
-                { engineGroup, 1, { { Item::Combo, "advEngine", "Engine" } } },
+                { engineGroup, 1, { { Item::Combo, "advEngine", "Engine" },
+                                   { Item::Toggle, "advDrawA", "DRAW A" }, { Item::Toggle, "advSampleOn", "SAMPLE" } } },
                 { title, 2, { { Item::Toggle, id("On"), "ON" }, { Item::Combo, id("Wave"), "Wave" }, { Item::Knob, id("Oct"), "Octave" },
                               { Item::Knob, id("Semi"), "Semi" }, { Item::Knob, id("Fine"), "Fine" }, { Item::Knob, id("Level"), "Level" },
                               { Item::Knob, id("Pan"), "Pan" }, { Item::Knob, id("Shape"), "Shape" },

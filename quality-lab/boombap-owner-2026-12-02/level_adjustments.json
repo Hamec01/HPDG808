@@ -1,0 +1,338 @@
+[
+  {
+    "id": "BB01",
+    "name": "Classic - Round Oak",
+    "before_rms": -13.416680129240241,
+    "before_peak": -6.05944518904158,
+    "gain_db": -6.505370870759759
+  },
+  {
+    "id": "BB02",
+    "name": "Classic - Warm Floor",
+    "before_rms": -16.01189336722242,
+    "before_peak": -10.123859278323131,
+    "gain_db": -8.48041163277758
+  },
+  {
+    "id": "BB03",
+    "name": "Classic - Knuckle",
+    "before_rms": -15.984457845379206,
+    "before_peak": -10.50528202026231,
+    "gain_db": -8.205094154620795
+  },
+  {
+    "id": "BB04",
+    "name": "Classic - Velvet Root",
+    "before_rms": -16.01210900897684,
+    "before_peak": -11.269301100556055,
+    "gain_db": -9.66208299102316
+  },
+  {
+    "id": "BB05",
+    "name": "Classic - Copper Pulse",
+    "before_rms": -15.895950587035717,
+    "before_peak": -9.086767096392048,
+    "gain_db": -8.500989412964284
+  },
+  {
+    "id": "BB06",
+    "name": "Classic - Soft Knock",
+    "before_rms": -16.00288231209432,
+    "before_peak": -9.901355415624463,
+    "gain_db": -11.051040687905678
+  },
+  {
+    "id": "BB07",
+    "name": "Classic - Round Oak Tight",
+    "before_rms": -13.427832136228282,
+    "before_peak": -5.34298193781191,
+    "gain_db": -5.5830898637717175
+  },
+  {
+    "id": "BB08",
+    "name": "Classic - Warm Floor Held",
+    "before_rms": -16.01189336722242,
+    "before_peak": -10.123859278323131,
+    "gain_db": -8.48041163277758
+  },
+  {
+    "id": "BB09",
+    "name": "Dusty - Smoked Coil",
+    "before_rms": -14.852367656241585,
+    "before_peak": -7.065022203118723,
+    "gain_db": -6.206497343758415
+  },
+  {
+    "id": "BB10",
+    "name": "Dusty - Dust Felt",
+    "before_rms": -13.383584617298386,
+    "before_peak": -5.796649417595043,
+    "gain_db": -4.895907382701614
+  },
+  {
+    "id": "BB11",
+    "name": "Dusty - Faded Edge",
+    "before_rms": -13.345581510872819,
+    "before_peak": -3.0705749045774144,
+    "gain_db": -2.789820489127181
+  },
+  {
+    "id": "BB12",
+    "name": "Dusty - Soft Tape",
+    "before_rms": -12.140340745497474,
+    "before_peak": -3.624827523603109,
+    "gain_db": -7.108879254502527
+  },
+  {
+    "id": "BB13",
+    "name": "Dusty - Ash Body",
+    "before_rms": -14.541627408412891,
+    "before_peak": -7.328294097153542,
+    "gain_db": -5.858825591587109
+  },
+  {
+    "id": "BB14",
+    "name": "Dusty - Smoked Coil Tight",
+    "before_rms": -14.842972458519004,
+    "before_peak": -7.0477382006842895,
+    "gain_db": -5.321720541480996
+  },
+  {
+    "id": "BB15",
+    "name": "Dusty - Faded Edge Soft",
+    "before_rms": -13.508371444861549,
+    "before_peak": -3.240058883609408,
+    "gain_db": -2.521851555138451
+  },
+  {
+    "id": "BB16",
+    "name": "Dusty - Ash Body Held",
+    "before_rms": -14.541627408412891,
+    "before_peak": -7.328294097153542,
+    "gain_db": -5.858825591587109
+  },
+  {
+    "id": "BB17",
+    "name": "Jazzy - Mellow Reed",
+    "before_rms": -15.224468793562902,
+    "before_peak": -12.07807333480141,
+    "gain_db": -10.802791206437098
+  },
+  {
+    "id": "BB18",
+    "name": "Jazzy - Clean Wood",
+    "before_rms": -15.945211057773363,
+    "before_peak": -9.497437055567298,
+    "gain_db": -7.803638942226637
+  },
+  {
+    "id": "BB19",
+    "name": "Jazzy - Warm Motion",
+    "before_rms": -16.042205263847936,
+    "before_peak": -11.806831753423792,
+    "gain_db": -10.215734736152063
+  },
+  {
+    "id": "BB20",
+    "name": "Jazzy - Amber Body",
+    "before_rms": -10.010542283352414,
+    "before_peak": -3.4095084078761095,
+    "gain_db": -8.183403716647586
+  },
+  {
+    "id": "BB21",
+    "name": "Jazzy - Round Finger",
+    "before_rms": -15.788849890991472,
+    "before_peak": -12.021193358158326,
+    "gain_db": -11.271299109008527
+  },
+  {
+    "id": "BB22",
+    "name": "Jazzy - Clean Wood Held",
+    "before_rms": -15.945211057773363,
+    "before_peak": -9.497437055567298,
+    "gain_db": -7.803638942226637
+  },
+  {
+    "id": "BB23",
+    "name": "Jazzy - Warm Motion Soft",
+    "before_rms": -15.981407172655667,
+    "before_peak": -11.92500491414135,
+    "gain_db": -10.255003827344334
+  },
+  {
+    "id": "BB24",
+    "name": "Jazzy - Round Finger Tight",
+    "before_rms": -15.699715660266406,
+    "before_peak": -11.26020332956327,
+    "gain_db": -10.449625339733593
+  },
+  {
+    "id": "BB25",
+    "name": "Classic - Knuckle Long",
+    "before_rms": -15.984457845379206,
+    "before_peak": -10.50528202026231,
+    "gain_db": -8.205094154620795
+  },
+  {
+    "id": "BB26",
+    "name": "Classic - Velvet Root Light",
+    "before_rms": -15.96568341773182,
+    "before_peak": -11.583115342521381,
+    "gain_db": -9.63656658226818
+  },
+  {
+    "id": "BB27",
+    "name": "Classic - Copper Pulse Muted",
+    "before_rms": -15.907411592288732,
+    "before_peak": -8.973887090798296,
+    "gain_db": -7.578108407711269
+  },
+  {
+    "id": "BB28",
+    "name": "Classic - Soft Knock Held",
+    "before_rms": -16.00288231209432,
+    "before_peak": -9.901355415624463,
+    "gain_db": -11.051040687905678
+  },
+  {
+    "id": "BB29",
+    "name": "Classic - Round Oak Warm",
+    "before_rms": -13.679168897604628,
+    "before_peak": -6.2158776589885765,
+    "gain_db": -6.287655102395372
+  },
+  {
+    "id": "BB30",
+    "name": "Classic - Warm Floor Soft",
+    "before_rms": -16.00032648101801,
+    "before_peak": -10.379476705139117,
+    "gain_db": -8.43652451898199
+  },
+  {
+    "id": "BB31",
+    "name": "Classic - Knuckle Pocket",
+    "before_rms": -15.996004401234652,
+    "before_peak": -10.480735386714919,
+    "gain_db": -7.281977598765348
+  },
+  {
+    "id": "BB32",
+    "name": "Classic - Velvet Root Sustain",
+    "before_rms": -16.01210900897684,
+    "before_peak": -11.269301100556055,
+    "gain_db": -9.66208299102316
+  },
+  {
+    "id": "BB33",
+    "name": "Underground - Brick Root",
+    "before_rms": -12.15400749011012,
+    "before_peak": -6.400987017444594,
+    "gain_db": -8.38885950988988
+  },
+  {
+    "id": "BB34",
+    "name": "Underground - Raw Weight",
+    "before_rms": -15.947918898809574,
+    "before_peak": -10.549814551826415,
+    "gain_db": -9.946970101190425
+  },
+  {
+    "id": "BB35",
+    "name": "Underground - Dense Block",
+    "before_rms": -15.536671645460526,
+    "before_peak": -11.113865239374457,
+    "gain_db": -10.063327354539474
+  },
+  {
+    "id": "BB36",
+    "name": "Underground - Low Iron",
+    "before_rms": -10.740415662910642,
+    "before_peak": -5.839562568972168,
+    "gain_db": -11.773156337089357
+  },
+  {
+    "id": "BB37",
+    "name": "Underground - Brick Root Short",
+    "before_rms": -12.14298358693475,
+    "before_peak": -5.787145021487397,
+    "gain_db": -6.99685741306525
+  },
+  {
+    "id": "BB38",
+    "name": "Underground - Raw Weight Long",
+    "before_rms": -15.947918898809574,
+    "before_peak": -10.549814551826415,
+    "gain_db": -9.946970101190425
+  },
+  {
+    "id": "BB39",
+    "name": "Underground - Dense Block Soft",
+    "before_rms": -15.385103468041166,
+    "before_peak": -11.003152611650888,
+    "gain_db": -10.055909531958834
+  },
+  {
+    "id": "BB40",
+    "name": "Underground - Low Iron Tight",
+    "before_rms": -10.727005567187602,
+    "before_peak": -5.812619710584266,
+    "gain_db": -10.887357432812397
+  },
+  {
+    "id": "BB41",
+    "name": "Lofi Rap - Quiet Pillow",
+    "before_rms": -15.0123206879589,
+    "before_peak": -10.90669771499086,
+    "gain_db": -10.9035733120411
+  },
+  {
+    "id": "BB42",
+    "name": "Lofi Rap - Night Fold",
+    "before_rms": -12.09066860270539,
+    "before_peak": -8.217152153713698,
+    "gain_db": -10.417198397294609
+  },
+  {
+    "id": "BB43",
+    "name": "Lofi Rap - Dusk Root",
+    "before_rms": -16.080019895220424,
+    "before_peak": -11.695258206094694,
+    "gain_db": -9.986416104779575
+  },
+  {
+    "id": "BB44",
+    "name": "Lofi Rap - Soft Ink",
+    "before_rms": -13.582534972006757,
+    "before_peak": -6.91064696188877,
+    "gain_db": -7.6752380279932435
+  },
+  {
+    "id": "BB45",
+    "name": "Lofi Rap - Felt Tail",
+    "before_rms": -15.50026636111814,
+    "before_peak": -8.87587691976483,
+    "gain_db": -0.5786296388818603
+  },
+  {
+    "id": "BB46",
+    "name": "Lofi Rap - Quiet Pillow Soft",
+    "before_rms": -15.012320719209946,
+    "before_peak": -10.903510735938651,
+    "gain_db": -10.903584280790055
+  },
+  {
+    "id": "BB47",
+    "name": "Lofi Rap - Soft Ink Long",
+    "before_rms": -13.582534972006757,
+    "before_peak": -6.91064696188877,
+    "gain_db": -7.6752380279932435
+  },
+  {
+    "id": "BB48",
+    "name": "Lofi Rap - Felt Tail Short",
+    "before_rms": -15.51147592416169,
+    "before_peak": -7.912209463055834,
+    "gain_db": 0.8437829241616901
+  }
+]

@@ -20,6 +20,9 @@ int writeGolden(const juce::File& file);
 int checkGolden(const juce::File& file);
 int runAdvancedRender(const juce::File& spec, const juce::File& out, double bpm);
 int checkWavetables();
+int makeOwnerBassPatches(const juce::File&, const juce::File&);
+int checkOwnerBassEngine();
+int checkOwnerBassFactory();
 
 namespace
 {
@@ -525,7 +528,7 @@ private:
 
     void timerCallback() override
     {
-        static const char* names[] { "synth", "sample", "mix", "fx", "master" };
+        static const char* names[] { "synth", "sample", "mix", "fx", "master", "advanced" };
         play();
         if (!settled)
         {
@@ -537,7 +540,7 @@ private:
         stream.setPosition(0);
         stream.truncate();
         juce::PNGImageFormat().writeImageToStream(editor->createComponentSnapshot(editor->getLocalBounds(), true, 1.0f), stream);
-        if (++tab >= 5)
+        if (++tab >= 6)
         {
             stopTimer();
             editor.reset();
@@ -660,6 +663,12 @@ int checkTrio()
 int main(int argc, char* argv[])
 {
     juce::ScopedJuceInitialiser_GUI juceInit;
+    if (argc == 2 && juce::String(argv[1]) == "--owner-engine-check")
+        return checkOwnerBassEngine();
+    if (argc == 2 && juce::String(argv[1]) == "--owner-factory-check")
+        return checkOwnerBassFactory();
+    if (argc == 4 && juce::String(argv[1]) == "--owner-make")
+        return makeOwnerBassPatches(juce::File(juce::String(argv[2])), juce::File(juce::String(argv[3])));
     if (argc == 3 && juce::String(argv[1]) == "--preset-browser-check")
         return runBass808PresetsLab(juce::File(juce::String(argv[2])));
     if (argc == 4 && juce::String(argv[1]) == "--full-reference-check")

@@ -1,8 +1,10 @@
 #include "BassEngine.h"
 #include "BassDrawWave.h"
 #include "BassSettingsIO.h"
+#include "BassFactoryData.h"
 
 #include <algorithm>
+#include <limits>
 
 #include "Audio/Synth808Voice.h"
 
@@ -84,7 +86,25 @@ BassSettings luxuryBassSettings(int variant)
 
 namespace
 {
-struct PresetRow { const char* genre; const char* name; const char* settings; };
+struct PresetRow { const char* genre; const char* name; const char* settings; int factoryPatch = 0; };
+
+const std::optional<BassPresetFile>& ownerFactoryPatch(int id)
+{
+    // Built once while constructing the bank, before processing audio. Voices retain these immutable buffers.
+    static const auto bank = []
+    {
+        std::array<std::optional<BassPresetFile>, 48> result;
+        for (size_t i = 0; i < result.size(); ++i)
+        {
+            const auto key = "BB" + juce::String(static_cast<int>(i + 1)).paddedLeft('0', 2) + "_hpbass";
+            int bytes = 0;
+            const auto* data = BassFactoryData::getNamedResource(key.toRawUTF8(), bytes);
+            if (data != nullptr && bytes > 0) result[i] = readBassPresetData(data, static_cast<size_t>(bytes));
+        }
+        return result;
+    }();
+    return bank[static_cast<size_t>(juce::jlimit(1, 48, id) - 1)];
+}
 
 template <size_t N>
 std::vector<BassPreset> readPresets(const PresetRow (&rows)[N])
@@ -97,7 +117,21 @@ std::vector<BassPreset> readPresets(const PresetRow (&rows)[N])
         for (const auto& pair : juce::StringArray::fromTokens(row.settings, " ", ""))
             tree.setProperty(juce::Identifier(pair.upToFirstOccurrenceOf("=", false, false)),
                              pair.fromFirstOccurrenceOf("=", false, false).getDoubleValue(), nullptr);
-        list.push_back({ row.genre, row.name, bassSettingsFromTree(tree) });
+        if (row.factoryPatch > 0)
+        {
+            const auto& patch = ownerFactoryPatch(row.factoryPatch);
+            jassert(patch && patch->sample && patch->settings.drawnWave);
+            if (patch)
+            {
+                auto content = std::make_shared<BassPresetContent>();
+                content->settings = bassSettingsToTree(patch->settings);
+                if (patch->sample != nullptr)
+                    content->sampleWav = std::make_shared<const juce::MemoryBlock>(patch->sample->toWavMemory());
+                list.push_back({ row.genre, row.name, patch->settings, patch->sample, std::move(content) });
+                continue;
+            }
+        }
+        list.push_back({ row.genre, row.name, bassSettingsFromTree(tree), {} });
     }
     return list;
 }
@@ -357,6 +391,8 @@ void BassVoice::noteOn(double frequencyHz, float newVelocity, const BassSettings
     elapsed = 0;
     attackSamples = juce::jmax(1, static_cast<int>(settings.attackMs * 0.001 * sampleRate));
     maxSamples = static_cast<std::int64_t>(kMaxSeconds * sampleRate);
+    if (settings.engine == BassSettings::Advanced && (settings.advDrawA || settings.advSampleOn))
+        maxSamples = std::numeric_limits<std::int64_t>::max() / 4; // held MIDI notes end at Note Off, not the legacy one-shot limit
     fadeRemaining = fadeTotal = 0;
     fadeFrom = recoverFrom = 1.0;
     recoverRemaining = recoverTotal = 0;
@@ -817,6 +853,10 @@ void BassVoice::renderAdvanced(float* sub, float* left, float* right, int numSam
 {
     if (!active)
         return;
+    const double synthLevel = settings.synthLevelDb > -59.5f ? dbToGain(settings.synthLevelDb) : 0.0;
+    const double sampleLevel = sample != nullptr && settings.sampleLevelDb > -59.5f ? dbToGain(settings.sampleLevelDb) : 0.0;
+    const double handoff = settings.handoffMs * 0.001 * sampleRate;
+    const double handoffFade = juce::jmax(0.005 * sampleRate, 0.5 * handoff);
     advanced.setTempo(tempo);
     if (!advancedStarted)
     {
@@ -858,6 +898,26 @@ void BassVoice::renderAdvanced(float* sub, float* left, float* right, int numSam
         }
         float s = 0.0f, l = 0.0f, r = 0.0f;
         advanced.tick(noteHz(), gain, s, l, r);
+        if (settings.advDrawA || settings.advSampleOn)
+        {
+            double toSynth = 1.0, toSample = 1.0;
+            if (settings.advSampleOn && handoff > 0.0 && sampleLevel > 0.0)
+            {
+                const double t = juce::jlimit(0.0, 1.0, (static_cast<double>(elapsed) - handoff) / handoffFade);
+                toSynth = std::sin(0.5 * kPi * t);
+                toSample = std::cos(0.5 * kPi * t);
+            }
+            const double layerSynthGain = synthLevel * toSynth;
+            s *= static_cast<float>(layerSynthGain);
+            l *= static_cast<float>(layerSynthGain);
+            r *= static_cast<float>(layerSynthGain);
+            if (settings.advSampleOn && sample != nullptr && sampleLevel > 0.0)
+            {
+                const float played = static_cast<float>(sampleSample() * sampleLevel * advanced.layerGain() * toSample);
+                l += played;
+                r += played;
+            }
+        }
         sub[i] += s;
         left[i] += l;
         right[i] += r;
@@ -986,6 +1046,9 @@ void BassEngine::noteOn(int note, float velocity)
 
 void BassEngine::noteOn(int note, float velocity, int mode, float glideMs)
 {
+    // A fresh layered patch starts at its saved level. The legacy path retains its exact gain glide.
+    if ((settings.advDrawA || settings.advSampleOn) && !isActive())
+        busGain = dbToGain(settings.gainDb);
     modeOverride = mode;
     glideOverrideMs = glideMs;
     releaseNote(note); // a repeated key moves to the top of the stack

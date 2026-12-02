@@ -59,6 +59,7 @@ public:
     // one sample at `hz` (the played pitch with its glide); adds the sub and the mids
     void tick(double hz, double gain, float& sub, float& left, float& right) noexcept;
     bool finished() const noexcept { return amp.stage == Env::Off; }
+    double layerGain() const noexcept { return lastLayerGain; }
 
 private:
     static constexpr int kControl = 16; // samples per modulation step
@@ -108,6 +109,8 @@ private:
     const wt::Bank* tables = nullptr; // built in prepare(), never on the audio thread
     Control ctl;
     int controlLeft = 0;
+    std::uint64_t elapsedSamples = 0;
+    double lastLayerGain = 0.0;
 };
 
 class MidFx

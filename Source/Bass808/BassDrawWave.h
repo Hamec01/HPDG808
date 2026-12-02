@@ -20,6 +20,8 @@ public:
     const Points& points() const noexcept { return drawn; }
     double read(double phase, double phaseIncrement) const noexcept;
     double read(double phase, double increment, double seconds) const noexcept;
+    // The evolving attack reaches its last frame, then holds it while a MIDI note is held.
+    double readHeld(double phase, double increment, double seconds) const noexcept;
     double pitchRatio(double seconds) const noexcept;
     double duration() const noexcept { return sequenceDuration; }
     double rootHz() const noexcept { return sequenceRoot; }

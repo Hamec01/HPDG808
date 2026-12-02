@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Win32-MSBuild"
+	tests="9"
+	failures="0"
+	disabled="0"
+	skipped="0"
+	hostname="DESKTOP-NBIA37O"
+	time="59"
+	timestamp="2026-12-02T01:31:53"
+	>
+	<testcase name="HPDG808_PresetBrowser" classname="HPDG808_PresetBrowser" time="8.08829" status="run">
+		<properties/>
+		<system-out>Checked 35 module recipes
+[ok] All module presets preserve every parameter outside their scope, loaded audio, name and unrelated drawn wave
+[ok] Every module recipe renders finite audio with valid parameter values
+[ok] User module presets round-trip through disk without changing global tuning or loaded audio
+[ok] Editor exposes the new preset browser
+[ok] All released factory program indices remain available
+[ok] Captured the complete browser layout
+[ok] Search is case-insensitive and combines words across metadata
+[ok] Enter loads the selected factory sound and closes the browser
+[ok] Empty results cannot load an unrelated sound
+[ok] Captured the empty search state
+[ok] Navigation respects the category filter
+[ok] Character filter narrows the library
+[ok] Captured a filtered search
+[ok] Escape closes the browser from its child controls
+[ok] Synth
+[ok] Sample
+[ok] Mix
+[ok] Filter FX
+[ok] Master
+[ok] Stars collect sounds without loading a different preset
+[ok] Favorites survive closing and reopening the browse...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_DrawWave" classname="HPDG808_DrawWave" time="1.21303" status="run">
+		<properties/>
+		<system-out>new blank 1 | pencil stroke and WAV 1 | clear 1 | undo 1 | DAW state 1 | preset 1 | legacy 1 | band limit 1 | live clear 1 (step 0.00152)
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_SynthTimeline" classname="HPDG808_SynthTimeline" time="1.19803" status="run">
+		<properties/>
+		<system-out>reference capped 1 | full window 1 | reference silent and export unchanged 1 | Play and cursor 1 | seek 1 | scrub 1 | resumed 1 | reference selection 1 | stopped scrub 1 | project state 1 | screenshot 1
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_AutoGrid" classname="HPDG808_AutoGrid" time="1.43043" status="run">
+		<properties/>
+		<system-out>short reference decay 0.0278 s, exported 0.369 s, check 1
+zoomed pencil coordinate and reset 1
+period 1 short 1 silence 1 noise 1 auto 1 undo 1 export 1 snap 1 free 1 state 1 host 1 manual 1 screenshot 1
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_OscB" classname="HPDG808_OscB" time="24.4187" status="run">
+		<properties/>
+		<system-out>legacy program 0, OSC B -60.0000 dB, shape 0.00000, decay 180.00002 ms, sustain 0.00000, audio 1
+legacy DAW state: 1 | new state: 1 | preset with sample: 1 | WAV export: 1
+205 Trap / Drill - Clean - Still Air         -3.30 dBFS
+206 Trap / Drill - Clean - Warm Floor        -4.36 dBFS
+207 Trap / Drill - Clean - Soft Bloom        -6.66 dBFS
+208 Trap / Drill - Punch - Knock             -2.01 dBFS
+209 Trap / Drill - Punch - Thud              -3.18 dBFS
+210 Trap / Drill - Punch - Snap              -3.45 dBFS
+211 Trap / Drill - Grit - Burnt Edge         -5.61 dBFS
+212 Trap / Drill - Grit - Iron Bark          -3.69 dBFS
+213 Trap / Drill - Grit - Black Coil         -7.07 dBFS
+214 Trap / Drill - Slide - Low Rail          -4.39 dBFS
+215 Trap / Drill - Slide - Wire              -4.21 dBFS
+216 Trap / Drill - Slide - Bent Steel        -4.71 dBFS
+highest note or phrase peak -2.01 dBFS
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_Memphis" classname="HPDG808_Memphis" time="20.4959" status="run">
+		<properties/>
+		<system-out>Memphis Trap - M808 Core
+  44.1/48/96 kHz, notes 24-48: pitch 0.0 c, H2-H5 on A1 -20.4 dB, DC -91 dBFS, peak -2.9 dBFS, between harmonics -88 dB
+  blocks 32-1024 differ by -128 dBFS
+  after release -180 dBFS; sample step at the stop x0.61, at a retrigger x1.22 of the held note's largest; retriggered attack x0.80
+  separate notes 110.0 Hz early, alone 110.0 Hz; overlap as shipped -1 c off in its first 55 ms
+  decay to within 0.5 dB of the sustain: 326 ms (specified 360)
+  CPU 17.47 ms per second of audio
+Memphis Trap - M808 Tight
+  44.1/48/96 kHz, notes 24-48: pitch 0.0 c, H2-H5 on A1 -22.1 dB, DC -104 dBFS, peak -3.1 dBFS, between harmonics -92 dB
+  blocks 32-1024 differ by -134 dBFS
+  after release -180 dBFS; sample step at the stop x0.26, at a retrigger x0.93 of the held note's largest; retriggered attack x0.83
+  separate notes 110.0 Hz early, alone 110.0 Hz; overlap as shipped -1 c off in its first 55 ms
+  decay to within 0.5 dB of the sustain: 136 ms (specified 140)
+  CPU 22.73 ms per second of audio
+Memp...
+[This part of the test output was removed since it exceeds the threshold of 1024 bytes.]
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_Trio" classname="HPDG808_Trio" time="0.559524" status="run">
+		<properties/>
+		<system-out>[ok] every channel sounds
+[ok] Trio: channel 2 plays another sound than the main one
+[ok] Trio: channel 3 plays another sound than channel 2
+[ok] Trio off: channel 2 is the main sound again
+[ok] Mid Reese has its low cut
+[ok] Low Cut takes the lows out
+[ok] the old Modern presets left the bank
+[ok] an older state loads with Trio and Low Cut off
+PASS
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_OwnerEngine" classname="HPDG808_OwnerEngine" time="1.45357" status="run">
+		<properties/>
+		<system-out>PASS owner engine: 36 layer/rate/buffer/note cases; legacy exact; finite reference / held frame isolated
+</system-out>
+	</testcase>
+	<testcase name="HPDG808_OwnerFactory" classname="HPDG808_OwnerFactory" time="0.766174" status="run">
+		<properties/>
+		<system-out>PASS owner factory: 48 original program slots, embedded waves/samples, exact roots, state and cross-genre sample ownership
+</system-out>
+	</testcase>
+</testsuite>

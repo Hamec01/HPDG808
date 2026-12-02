@@ -7,9 +7,9 @@ namespace bbg
 {
 namespace
 {
-std::shared_ptr<BassSample> build(std::vector<float> mono, double sampleRate, const juce::String& name);
+std::shared_ptr<BassSample> build(std::vector<float> mono, double sampleRate, const juce::String& name, double knownRootHz = 0.0);
 
-std::shared_ptr<const BassSample> fromReader(juce::AudioFormatReader& reader, const juce::String& name, const juce::String& path)
+std::shared_ptr<const BassSample> fromReader(juce::AudioFormatReader& reader, const juce::String& name, const juce::String& path, double knownRootHz = 0.0)
 {
     const auto length = static_cast<int>(std::min<juce::int64>(reader.lengthInSamples,
                                                                static_cast<juce::int64>(BassSample::kMaxSeconds * reader.sampleRate)));
@@ -25,13 +25,13 @@ std::shared_ptr<const BassSample> fromReader(juce::AudioFormatReader& reader, co
         for (int i = 0; i < length; ++i)
             mono[static_cast<size_t>(i)] += in[i] / static_cast<float>(channels);
     }
-    auto sample = build(std::move(mono), reader.sampleRate, name);
+    auto sample = build(std::move(mono), reader.sampleRate, name, knownRootHz);
     if (sample != nullptr)
         sample->path = path;
     return sample;
 }
 
-std::shared_ptr<BassSample> build(std::vector<float> mono, double sampleRate, const juce::String& name)
+std::shared_ptr<BassSample> build(std::vector<float> mono, double sampleRate, const juce::String& name, double knownRootHz)
 {
     if (mono.size() < 64)
         return nullptr;
@@ -51,7 +51,8 @@ std::shared_ptr<BassSample> build(std::vector<float> mono, double sampleRate, co
     mono.erase(mono.begin(), mono.begin() + static_cast<std::ptrdiff_t>(first));
     for (auto& v : mono)
         v /= peak; // peak 1: the Level knob means the same for every file
-    sample->rootHz = BassSample::detectRootHz(mono, sampleRate);
+    sample->rootHz = std::isfinite(knownRootHz) && knownRootHz >= 20.0 && knownRootHz <= 2000.0
+        ? knownRootHz : BassSample::detectRootHz(mono, sampleRate);
     sample->data = std::move(mono);
     return sample;
 }
@@ -78,13 +79,13 @@ std::shared_ptr<const BassSample> BassSample::fromFile(const juce::File& file, j
     return sample;
 }
 
-std::shared_ptr<const BassSample> BassSample::fromWavMemory(const juce::MemoryBlock& wav, const juce::String& name, const juce::String& path)
+std::shared_ptr<const BassSample> BassSample::fromWavMemory(const juce::MemoryBlock& wav, const juce::String& name, const juce::String& path, double knownRootHz)
 {
     juce::WavAudioFormat format;
     std::unique_ptr<juce::AudioFormatReader> reader(format.createReaderFor(new juce::MemoryInputStream(wav, false), true));
     if (reader == nullptr)
         return nullptr;
-    return fromReader(*reader, name, path);
+    return fromReader(*reader, name, path, knownRootHz);
 }
 
 juce::MemoryBlock BassSample::toWavMemory() const

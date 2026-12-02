@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-02",
+  "native_tests": [
+    "HPDG808_PresetBrowser",
+    "HPDG808_DrawWave",
+    "HPDG808_SynthTimeline",
+    "HPDG808_AutoGrid",
+    "HPDG808_OscB",
+    "HPDG808_Memphis",
+    "HPDG808_Trio",
+    "HPDG808_OwnerEngine",
+    "HPDG808_OwnerFactory",
+    "HPDG808_ClassicGolden",
+    "HPDG808_Wavetable"
+  ],
+  "native_test_failures": 0,
+  "hpdg_owner_generations": 325,
+  "core_passes": 100,
+  "genre_isolation_patterns": 1080,
+  "genre_isolation_changes": 0,
+  "boombap_seed_count": 5000,
+  "hard_failures": 0,
+  "determinism_failures": 0,
+  "shared_source_files": [
+    {
+      "file": "Bass808Editor.cpp",
+      "normalized_sha256": "e5c7cbbb56de03c48df6ab5e56c3e1ec9ee21b878357d54f9a525408e4152f8f"
+    },
+    {
+      "file": "Bass808Editor.h",
+      "normalized_sha256": "e31037d075637d34e33cc08426d879bfeb2183d3ecc879fd4e723873f43f6311"
+    },
+    {
+      "file": "Bass808Preview.cpp",
+      "normalized_sha256": "4427682a1ec0d5c82e5165d8fae93e629918765387f0d4a7dc12c13fb071cc16"
+    },
+    {
+      "file": "Bass808Preview.h",
+      "normalized_sha256": "a16c4985b2ab09f0144277d3e341169daa03a370a87faa706b603d65a9ea7e5c"
+    },
+    {
+      "file": "Bass808Processor.cpp",
+      "normalized_sha256": "3d9932b73eaf657699a2fd7ed00d32f9e17d6c7b4aaffa4310550f7e957025cd"
+    },
+    {
+      "file": "Bass808Processor.h",
+      "normalized_sha256": "806e5a39e7d4f071960a83219d32a4c4fc073949d48b40b9e0e63f1c3e2c2dbf"
+    },
+    {
+      "file": "Bass808Screen.cpp",
+      "normalized_sha256": "9ef3a78d54f7eecc392ed308e2783951df627f63bda459ad56a196f5b69a3867"
+    },
+    {
+      "file": "Bass808Screen.h",
+      "normalized_sha256": "f094967c9300852d74912914368b0b5bb76a7f04360c7b2d26395d7be67bc193"
+    },
+    {
+      "file": "Bass808Widgets.h",
+      "normalized_sha256": "adf4b05f52b97da16f461c78ac1b4f50b23af52c2b7d53107e21ed349057abfd"
+    },
+    {
+      "file": "BassAdvanced.cpp",
+      "normalized_sha256": "2891f16ddbc064cb8301d7e212ddf7a06d8b78518c3a17dababcb83cd555f1ee"
+    },
+    {
+      "file": "BassAdvanced.h",
+      "normalized_sha256": "9a8e0ff34e549db5d60487dc33cb31fb619286161cd3760d5ade9fb03d985174"
+    },
+    {
+      "file": "BassAdvancedParams.cpp",
+      "normalized_sha256": "95f14230e35e7dfdcc7b0de35fb7d0ba8909c1446a4bbdbd78e5293784b3d72a"
+    },
+    {
+      "file": "BassAdvancedParams.h",
+      "normalized_sha256": "f1d08f4185677b8fd262eaee4dada0181af14abb675d4236818a6736572d381f"
+    },
+    {
+      "file": "BassDrawWave.cpp",
+      "normalized_sha256": "4e69cef9bdbe832f153d26c82b14e51535a7f9e398b67ad446a89794748362ac"
+    },
+    {
+      "file": "BassDrawWave.h",
+      "normalized_sha256": "fd1b42a584a6c0a58a8c4ed036315c8429450da84ff658ff78fe8dd15acb2e7a"
+    },
+    {
+      "file": "BassEngine.cpp",
+      "normalized_sha256": "cdc659ead5f0fbd301f4c4c08e22c19e724979802263a20bf16669b13b1d4f5f"
+    },
+    {
+      "file": "BassEngine.h",
+      "normalized_sha256": "977262aa22d9c9f04cc51bbf566c7495f22d6114fe7540c5a4df87ec99b9b0cd"
+    },
+    {
+      "file": "BassExport.cpp",
+      "normalized_sha256": "282595d5e1887bfe2f0e98ee9b90a646d921cdce5f04d04eedd7407030cce65c"
+    },
+    {
+      "file": "BassExport.h",
+      "normalized_sha256": "3d27d59dbe9a8794e18569b3172b17b40af4e63ae154e57316b416c85c57254b"
+    },
+    {
+      "file": "BassFactoryPresets.inc",
+      "normalized_sha256": "69a22a4160a4fa44d64426e9a22dd2f2d571c9e710eba9b7fe3e2265506dbef8"
+    },
+    {
+      "file": "BassFactoryPresetsLater.inc",
+      "normalized_sha256": "adb8c757fa034dcd982bb0c886fbb895d7ecc91d4758a8630ae51fff4cfe9e4e"
+    },
+    {
+      "file": "BassMaster.cpp",
+      "normalized_sha256": "9db1021f4477c53b899f7252d5d2c642b2bdaf7ce84d6a544d1e0de0e10f9da3"
+    },
+    {
+      "file": "BassMaster.h",
+      "normalized_sha256": "24e4a7521c905d1328105ea52f35b7afc5332a7c3d8d70279e18a13c849095dc"
+    },
+    {
+      "file": "BassPresetBrowser.h",
+      "normalized_sha256": "e4036c8bded777527d2016c0c634803ba170b9cf4dd18892dc2ca4361728337f"
+    },
+    {
+      "file": "BassPresetLibrary.h",
+      "normalized_sha256": "f08e107784caec09b84c905967f2276d1b3a7c6bac3d74a3e69ad9b57dd88e7f"
+    },
+    {
+      "file": "BassRetiredPresets.inc",
+      "normalized_sha256": "e312515714620b909f9b7050e7d82c9953d2bd8b03ea7c82c01c76620daec6f3"
+    },
+    {
+      "file": "BassSample.cpp",
+      "normalized_sha256": "1a5f730bee027b9d1d7d1db2c13cb82f3886e6f6f84f875b28949fb610b1df14"
+    },
+    {
+      "file": "BassSample.h",
+      "normalized_sha256": "7ccc177dd8f5f794bc4cd8fa23776abec5b0771bf59733615743f12295ca5273"
+    },
+    {
+      "file": "BassSaturator.cpp",
+      "normalized_sha256": "612d9f4ca7b3772b0fd2ae579831cd07bfcf0db5937b36dcdcd25fa1848bf3ed"
+    },
+    {
+      "file": "BassSaturator.h",
+      "normalized_sha256": "20b22d3d20601b3aff89711e256ee34bb8c5728a898e85e88acef90c023d8b41"
+    },
+    {
+      "file": "BassSettings.h",
+      "normalized_sha256": "251480c9fc8e8803b36152d95e6de3d1f5fe74c09f1c930354f71ad8315ecf39"
+    },
+    {
+      "file": "BassSettingsIO.cpp",
+      "normalized_sha256": "e11540d282c184f08c7c33d9cbf15c35016f872b6b555c5595ed95c9dd9bd13d"
+    },
+    {
+      "file": "BassSettingsIO.h",
+      "normalized_sha256": "61461eb22f5840e39dbc5d89e5a8d2b793f2fa0032ea194886b8be9a1f8d7449"
+    },
+    {
+      "file": "BassWavetable.cpp",
+      "normalized_sha256": "27b471c5700dc499c0a6c960d74b0ddac3f01e061e40b88ae2ea94499de0ae98"
+    },
+    {
+      "file": "BassWavetable.h",
+      "normalized_sha256": "38890fc24b7b6d8ed525c2bb5f89b0fad05dd50fc49643d3ad099aba18f0407d"
+    }
+  ],
+  "resource_patches": 48,
+  "owned_source_files": 25,
+  "original_hashes_verified": true,
+  "old_sample_backup_files": 14,
+  "binaries": [
+    {
+      "file": "_build\\hpdg\\HPDG_artefacts\\Release\\VST3\\HPDG.vst3\\Contents\\x86_64-win\\HPDG.vst3",
+      "bytes": 20794368,
+      "sha256": "d113081566d11c29d0d5fc66dd94d05bd9bab062cf9718b655bcad3a60f1de30"
+    },
+    {
+      "file": "_build\\808\\HPDG808_artefacts\\Release\\VST3\\HPDG 808.vst3\\Contents\\x86_64-win\\HPDG 808.vst3",
+      "bytes": 14846976,
+      "sha256": "6bb5cb0ef6a3a0d01190525a25053fc2710a46c76a85dcf3f3ac81b48ed8e508"
+    }
+  ],
+  "lab_sha256": "c0bd2cc17f07aac2ae13128d1fcd8861dce3b8bea886ec579a875ddd2caba26c",
+  "native_lab_sha256": "96eaefd72f2d8f945f93d13564ea2358391554e9759ddfcbc0ff52b8bb026da8",
+  "raw_work_folders": [
+    "D:\\HamloProd VST\\HPDG\\build\\boombap-owner-2026-12-02",
+    "D:\\HamloProd VST\\HPDG808\\build\\boombap-2026-12-02"
+  ],
+  "notes": "This manifest records automated verification and Release VST3 builds."
+}
