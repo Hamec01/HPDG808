@@ -1,0 +1,2879 @@
+{
+  "schema": "hpdg-research-recipe-v1",
+  "note": "Named BassSettings fields; not importable presets. Map symbolic enum values using current headers and serialization; no verified audio. All values are hypotheses. advLfo sync=0 free, 1 bar, 2 half, 3 quarter, 4 eighth, 5 sixteenth. Defaults explicit where relevant; verify full state and bypass legacy stages. Use stable IDs. Carrier octave 0 for normal mids; one octave only for FX.",
+  "presets": [
+    {
+      "id": "NF-S01",
+      "name": "Neurofunk - Sub Pure",
+      "role": "sub",
+      "gateMs": [
+        120,
+        1500
+      ],
+      "essential": true,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1800,
+        "advResoA": 0.12,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 4,
+          "decayMs": 350,
+          "sustain": 1,
+          "releaseMs": 30
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 0,
+        "advFxShapeDb": 0,
+        "advFxShapeMix": 0,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0,
+        "advMonoHz": 0,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 0
+      }
+    },
+    {
+      "id": "NF-S02",
+      "name": "Neurofunk - Sub Harmonic",
+      "role": "sub",
+      "gateMs": [
+        100,
+        1300
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0.12,
+        "advSubH5": 0.025,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1800,
+        "advResoA": 0.12,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 260,
+          "sustain": 0.92,
+          "releaseMs": 30
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 0,
+        "advFxShapeDb": 0,
+        "advFxShapeMix": 0,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0,
+        "advMonoHz": 0,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 0
+      }
+    },
+    {
+      "id": "NF-S03",
+      "name": "Neurofunk - Sub Pulse",
+      "role": "sub",
+      "gateMs": [
+        65,
+        350
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": true,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0.08,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1800,
+        "advResoA": 0.12,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 0,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 130,
+          "sustain": 0.65,
+          "releaseMs": 20
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 0,
+        "advFxShapeDb": 0,
+        "advFxShapeMix": 0,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0,
+        "advMonoHz": 0,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 0
+      }
+    },
+    {
+      "id": "NF-A01",
+      "name": "Neurofunk - Mid Dark Reese",
+      "role": "body",
+      "gateMs": [
+        280,
+        1350
+      ],
+      "essential": true,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -15,
+            "pan": 0,
+            "unison": 3,
+            "detune": 0.24,
+            "spread": 0.32,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 8,
+            "levelDb": -18,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 670,
+        "advResoA": 0.17,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 5,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 6,
+          "decayMs": 420,
+          "sustain": 0.86,
+          "releaseMs": 40
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 2,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 4,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestCutoffA",
+            "amount": 0.15
+          },
+          {
+            "source": "ModLfo2",
+            "dest": "DestOscAShape",
+            "amount": 0.11
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 1,
+        "advFxShapeDb": 6,
+        "advFxShapeMix": 0.25,
+        "advFxOutDb": 0,
+        "advMultiband": 0.16,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 90
+      }
+    },
+    {
+      "id": "NF-A02",
+      "name": "Neurofunk - Mid Growl Morph",
+      "role": "body",
+      "gateMs": [
+        250,
+        1050
+      ],
+      "essential": true,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.19,
+            "audible": true,
+            "table": 7,
+            "wtPos": 0.26
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 12,
+            "fine": 0,
+            "levelDb": -18,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1550,
+        "advResoA": 0.22,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 4,
+          "decayMs": 320,
+          "sustain": 0.82,
+          "releaseMs": 35
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 3,
+            "retrigger": true,
+            "envMode": true,
+            "dotted": false,
+            "peak": 0.32
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 4,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.24
+          },
+          {
+            "source": "ModLfo2",
+            "dest": "DestCutoffA",
+            "amount": 0.13
+          },
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.24
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 2,
+        "advFxShapeDb": 6,
+        "advFxShapeMix": 0.2,
+        "advFxOutDb": 0,
+        "advMultiband": 0.18,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 100
+      }
+    },
+    {
+      "id": "NF-A03",
+      "name": "Neurofunk - Mid PM Engine",
+      "role": "body",
+      "gateMs": [
+        180,
+        700
+      ],
+      "essential": true,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.32,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 12,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 2,
+            "pmAmount": 0.18,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 19,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1800,
+        "advResoA": 0.15,
+        "advKeyA": 0.25,
+        "advEnvA": 0.7,
+        "advDriveDb": 5,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 230,
+          "sustain": 0.72,
+          "releaseMs": 30
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 2,
+          "decayMs": 150,
+          "sustain": 0.15,
+          "releaseMs": 30
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 4,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.2
+          },
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscBPm",
+            "amount": 0.1
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 1,
+        "advFxShapeDb": 6,
+        "advFxShapeMix": 0.25,
+        "advFxOutDb": 0,
+        "advMultiband": 0.15,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.55,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 95
+      }
+    },
+    {
+      "id": "NF-A04",
+      "name": "Neurofunk - Mid Formant Motion",
+      "role": "body",
+      "gateMs": [
+        300,
+        1250
+      ],
+      "essential": true,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 6,
+            "wtPos": 0.36
+          },
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -17,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1600,
+        "advResoA": 0.15,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 4,
+        "advFilterBOn": true,
+        "advFilterBType": "BP",
+        "advCutoffB": 620,
+        "advResoB": 0.3,
+        "advFiltersParallel": true,
+        "advAmpEnv": {
+          "attackMs": 5,
+          "decayMs": 400,
+          "sustain": 0.88,
+          "releaseMs": 40
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 2,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 0,
+            "rateHz": 2,
+            "sync": 3,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.3
+          },
+          {
+            "source": "ModLfo2",
+            "dest": "DestCutoffB",
+            "amount": 0.17
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 2,
+        "advFxShapeDb": 5,
+        "advFxShapeMix": 0.15,
+        "advFxOutDb": 0,
+        "advMultiband": 0.13,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 90
+      }
+    },
+    {
+      "id": "NF-A05",
+      "name": "Neurofunk - Mid Technical Roller",
+      "role": "body",
+      "gateMs": [
+        90,
+        420
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 2,
+            "wtPos": 0.28
+          },
+          {
+            "on": true,
+            "wave": "AdvSquare",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -20,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 950,
+        "advResoA": 0.18,
+        "advKeyA": 0.25,
+        "advEnvA": 1.1,
+        "advDriveDb": 5,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 160,
+          "sustain": 0.64,
+          "releaseMs": 24
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 5,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestAmp",
+            "amount": 0.22
+          },
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAWt",
+            "amount": 0.22
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 1,
+        "advFxShapeDb": 5,
+        "advFxShapeMix": 0.2,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 95
+      }
+    },
+    {
+      "id": "NF-A06",
+      "name": "Neurofunk - Mid Evolving Fold",
+      "role": "body",
+      "gateMs": [
+        250,
+        1000
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.12,
+            "audible": true,
+            "table": 5,
+            "wtPos": 0.18
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 12,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1200,
+        "advResoA": 0.15,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 3,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 4,
+          "decayMs": 360,
+          "sustain": 0.83,
+          "releaseMs": 35
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 2,
+            "retrigger": true,
+            "envMode": true,
+            "dotted": false,
+            "peak": 0.35
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 4,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.25
+          },
+          {
+            "source": "ModLfo2",
+            "dest": "DestCutoffA",
+            "amount": 0.1
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 2,
+        "advFxShapeDb": 6,
+        "advFxShapeMix": 0.18,
+        "advFxOutDb": 0,
+        "advMultiband": 0.13,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 100
+      }
+    },
+    {
+      "id": "NF-B01",
+      "name": "Neurofunk - Stab Body Reply",
+      "role": "reply",
+      "gateMs": [
+        130,
+        420
+      ],
+      "essential": true,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.24,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 12,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -22,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 1150,
+        "advResoA": 0.16,
+        "advKeyA": 0.25,
+        "advEnvA": 0.8,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0.5,
+          "releaseMs": 30
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 110,
+          "sustain": 0,
+          "releaseMs": 30
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.24
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 1,
+        "advFxShapeDb": 5,
+        "advFxShapeMix": 0.22,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.6,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 90
+      }
+    },
+    {
+      "id": "NF-B02",
+      "name": "Neurofunk - Stab Mechanical",
+      "role": "reply",
+      "gateMs": [
+        85,
+        240
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.36,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 19,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 2,
+            "pmAmount": 0.15,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 0,
+            "semitones": 24,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 2000,
+        "advResoA": 0.12,
+        "advKeyA": 0.25,
+        "advEnvA": 0.5,
+        "advDriveDb": 4,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 2,
+          "decayMs": 130,
+          "sustain": 0.38,
+          "releaseMs": 23
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 75,
+          "sustain": 0,
+          "releaseMs": 20
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAPm",
+            "amount": 0.2
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 2,
+        "advFxShapeDb": 5,
+        "advFxShapeMix": 0.18,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 95
+      }
+    },
+    {
+      "id": "NF-B03",
+      "name": "Neurofunk - Stab Reverse Gesture",
+      "role": "reply",
+      "gateMs": [
+        260,
+        550
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -13,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 7,
+            "wtPos": 0.25
+          },
+          {
+            "on": true,
+            "wave": "AdvTriangle",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -19,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 700,
+        "advResoA": 0.15,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 3,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 95,
+          "decayMs": 210,
+          "sustain": 0.62,
+          "releaseMs": 35
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 3,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 3,
+            "retrigger": true,
+            "envMode": true,
+            "dotted": false,
+            "peak": 0.7
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModLfo1",
+            "dest": "DestCutoffA",
+            "amount": 0.3
+          },
+          {
+            "source": "ModLfo1",
+            "dest": "DestOscAWt",
+            "amount": 0.25
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 1,
+        "advFxShapeDb": 5,
+        "advFxShapeMix": 0.2,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 95
+      }
+    },
+    {
+      "id": "NF-X01",
+      "name": "Neurofunk - FX High Screech",
+      "role": "accent_only",
+      "gateMs": [
+        65,
+        190
+      ],
+      "essential": false,
+      "settings": {
+        "engine": "Advanced",
+        "mode": "Retrigger",
+        "glideMs": 40,
+        "tuneSemitones": 0,
+        "gainDb": -6,
+        "velocity": 0.3,
+        "busFilter": 0,
+        "masterLimit": false,
+        "masterSub": 0,
+        "masterWidth": 0,
+        "masterHarmonics": 0,
+        "masterDynamics": 0,
+        "advOsc": [
+          {
+            "on": true,
+            "wave": "AdvWavetable",
+            "octave": 1,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -17,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": 1,
+            "pmAmount": 0.18,
+            "audible": true,
+            "table": 4,
+            "wtPos": 0.22
+          },
+          {
+            "on": true,
+            "wave": "AdvSine",
+            "octave": 2,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": false,
+            "table": 0,
+            "wtPos": 0
+          },
+          {
+            "on": false,
+            "wave": "AdvSaw",
+            "octave": 0,
+            "semitones": 0,
+            "fine": 0,
+            "levelDb": -14,
+            "pan": 0,
+            "unison": 1,
+            "detune": 0,
+            "spread": 0,
+            "shape": 0,
+            "phase": 0,
+            "randomPhase": false,
+            "pmFrom": -1,
+            "pmAmount": 0,
+            "audible": true,
+            "table": 0,
+            "wtPos": 0
+          }
+        ],
+        "advSubOn": false,
+        "advSubWave": 0,
+        "advSubOctave": 0,
+        "advSubLevelDb": -9,
+        "advSubWarm": 0,
+        "advSubH3": 0,
+        "advSubH5": 0,
+        "advNoiseDb": -60,
+        "advFilterAType": "LP24",
+        "advCutoffA": 3000,
+        "advResoA": 0.18,
+        "advKeyA": 0.25,
+        "advEnvA": 0,
+        "advDriveDb": 3,
+        "advFilterBOn": false,
+        "advFilterBType": "BP",
+        "advCutoffB": 800,
+        "advResoB": 0.15,
+        "advFiltersParallel": false,
+        "advAmpEnv": {
+          "attackMs": 3,
+          "decayMs": 85,
+          "sustain": 0.18,
+          "releaseMs": 22
+        },
+        "advFilterEnv": {
+          "attackMs": 2,
+          "decayMs": 180,
+          "sustain": 0,
+          "releaseMs": 45
+        },
+        "advModEnv": {
+          "attackMs": 1,
+          "decayMs": 85,
+          "sustain": 0,
+          "releaseMs": 20
+        },
+        "advLfo": [
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          },
+          {
+            "shape": 1,
+            "rateHz": 2,
+            "sync": 0,
+            "retrigger": true,
+            "envMode": false,
+            "dotted": false,
+            "peak": 0.5
+          }
+        ],
+        "advMod": [
+          {
+            "source": "ModModEnv",
+            "dest": "DestOscAWt",
+            "amount": 0.25
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          },
+          {
+            "source": "ModNone",
+            "dest": "DestNone",
+            "amount": 0
+          }
+        ],
+        "advFxDriveModel": 0,
+        "advFxDriveDb": 0,
+        "advFxDriveMix": 0,
+        "advFxShape": 1,
+        "advFxShapeDb": 4,
+        "advFxShapeMix": 0.12,
+        "advFxOutDb": 0,
+        "advMultiband": 0,
+        "advMultibandMs": 40,
+        "advChorusMix": 0,
+        "advChorusRateHz": 0.6,
+        "advChorusDepth": 0.4,
+        "advWidth": 0.8,
+        "advMonoHz": 160,
+        "advMidDb": 0,
+        "advDrawA": false,
+        "advSampleOn": false,
+        "lowCutHz": 160
+      }
+    }
+  ]
+}

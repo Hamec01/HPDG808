@@ -210,6 +210,8 @@ std::vector<AdvancedParam> makeParams()
     list.push_back(fl("advMidLevel", "Mid Level", -36, 12, 0, 0.1f, "dB", ADV_F(advMidDb)));
     list.push_back(bo("advDrawA", "OSC A Draw Wave", ADV_B(advDrawA)));
     list.push_back(bo("advSampleOn", "Advanced Sample Layer", ADV_B(advSampleOn)));
+    // appended last: the parameters before it keep their order (hosts, automation)
+    list.push_back(bo("advMbFast", "Multiband Fast Attack", ADV_B(advMultibandFast)));
     return list;
 }
 #undef ADV_F
@@ -238,7 +240,7 @@ void writeAdvancedSettings(juce::ValueTree& tree, const BassSettings& s)
     for (const auto& p : advancedParams())
     {
         // Absent flags retain the old serialized tree as well as the old sound.
-        if ((p.id == "advDrawA" || p.id == "advSampleOn") && p.get(s) < 0.5f)
+        if ((p.id == "advDrawA" || p.id == "advSampleOn" || p.id == "advMbFast") && p.get(s) < 0.5f)
             continue;
         tree.setProperty(juce::Identifier(p.id), p.get(s), nullptr);
     }

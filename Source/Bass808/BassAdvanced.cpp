@@ -588,6 +588,7 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
         const double att = 1.0 - std::exp(-1.0 / (0.25 * releaseMs * 0.001 * sampleRate));
         const double rel = 1.0 - std::exp(-1.0 / (releaseMs * 0.001 * sampleRate));
         constexpr std::array<double, 3> target { -16.0, -20.0, -26.0 };
+        const bool fast = s.advMultibandFast;
         for (int i = 0; i < n; ++i)
         {
             std::array<std::array<double, 3>, 2> band {};
@@ -612,8 +613,15 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
             {
                 const double peak = std::max(std::abs(band[0][b]), std::abs(band[1][b]));
                 auto& e = bandEnv[b];
-                e += (peak > e ? att : rel) * (peak - e);
-                if (bandCount == 0)
+                // Fast Attack: an onset (the band's peak 6 dB over its detector, as after a gap) is taken at once and
+                // its gain set on this sample; between onsets the detector and the gain law run as without it (a
+                // per-sample instant detector rode each low-band cycle: DC and ripple)
+                const bool onset = fast && peak > 2.0 * e;
+                if (onset)
+                    e = peak;
+                else
+                    e += (peak > e ? att : rel) * (peak - e);
+                if (bandCount == 0 || onset)
                 {
                     // the gain law every 16 samples, glided in between
                     const double levelDb = (e > 1.0e-6 ? 20.0 * std::log10(e) : -120.0);
@@ -622,7 +630,13 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
                         gainDb = -(levelDb - target[b]) * 0.75;
                     else if (levelDb > -70.0)
                         gainDb = juce::jmin(18.0, (target[b] - levelDb) * 0.6);
-                    bandStep[b] = (dbToGain(gainDb * amount) - bandGain[b]) / 16.0;
+                    if (onset)
+                    {
+                        bandGain[b] = dbToGain(gainDb * amount);
+                        bandStep[b] = 0.0;
+                    }
+                    else
+                        bandStep[b] = (dbToGain(gainDb * amount) - bandGain[b]) / 16.0;
                 }
                 bandGain[b] += bandStep[b];
                 outL += band[0][b] * bandGain[b];

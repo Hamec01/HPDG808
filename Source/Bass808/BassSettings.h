@@ -210,6 +210,10 @@ struct BassSettings
     // Opt-in extensions: older Advanced patches keep their exact oscillator and sample behavior.
     bool advDrawA = false;        // OSC A reads the shared band-limited Draw Wave / reference frames
     bool advSampleOn = false;     // sample layer follows the Advanced amp envelope and mono note lifecycle
+    // Multiband Fast Attack (2026-12-03, Neurofunk P1): an onset (a band's peak 6 dB over its detector) is taken at
+    // once and its gain set on that sample, so a note after a gap is not let through at the lift the gap earned
+    // (+18 dB x Amount for up to Time / 4). Between onsets the multiband runs as without it. Off: as before.
+    bool advMultibandFast = false;
 
     // play
     int mode = Glide;

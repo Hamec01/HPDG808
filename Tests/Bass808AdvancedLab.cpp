@@ -106,6 +106,21 @@ int runAdvancedRender(const juce::File& spec, const juce::File& out, double bpm)
         const auto phrase = parsePhrase(fields.size() > 2 ? fields[2].trim() : juce::String());
 
         Bass808Processor bass;
+        // the render's tempo as the host's (2026-12-03, Neurofunk P1): without a play head the processor ran its
+        // tempo-synced LFOs at its own default 120 BPM whatever the BPM argument placed the notes at
+        struct Host : juce::AudioPlayHead
+        {
+            double bpm = 120.0;
+            juce::Optional<PositionInfo> getPosition() const override
+            {
+                PositionInfo info;
+                info.setBpm(bpm);
+                info.setTimeSignature(TimeSignature { 4, 4 });
+                return info;
+            }
+        } host;
+        host.bpm = bpm;
+        bass.setPlayHead(&host);
         bass.setPlayConfigDetails(0, 2, rate, block);
         if (patch) bass.setSampleDirect(patch->sample);
         bass.writeSettings(settings);

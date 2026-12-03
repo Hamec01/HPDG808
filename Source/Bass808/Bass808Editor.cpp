@@ -104,7 +104,7 @@ public:
                                        { Item::Knob, "advFxDrvMix", "Mix" } } },
             { "SHAPER", 2, { { Item::Combo, "advFxShape", "Type" }, { Item::Knob, "advFxShapeDrv", "Drive" },
                              { Item::Knob, "advFxShapeMix", "Mix" } } },
-            { "MULTIBAND", 2, { { Item::Knob, "advMb", "Amount" }, { Item::Knob, "advMbTime", "Time" } } },
+            { "MULTIBAND", 2, { { Item::Knob, "advMb", "Amount" }, { Item::Knob, "advMbTime", "Time" }, { Item::Toggle, "advMbFast", "FAST" } } },
             { "CHORUS", 2, { { Item::Knob, "advChoMix", "Mix" }, { Item::Knob, "advChoRate", "Rate" }, { Item::Knob, "advChoDepth", "Depth" } } },
             { "MIDS", 2, { { Item::Knob, "advWidth", "Width" }, { Item::Knob, "advMonoHz", "Mono Below" }, { Item::Knob, "advMidLevel", "Level" },
                            { Item::Knob, "lowCut", "Low Cut" }, { Item::Knob, "advFxOut", "FX Out" }, { Item::Toggle, "mLimit", "LIMIT" } } },
