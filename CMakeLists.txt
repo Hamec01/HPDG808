@@ -85,6 +85,7 @@ if (BUILD_TESTING)
         Tests/Bass808MemphisLab.cpp
         Tests/Bass808Golden.cpp
         Tests/Bass808AdvancedLab.cpp
+        Tests/Bass808ArticulationLab.cpp
         Tests/Bass808OwnerLab.cpp
         Tests/Bass808WavetableLab.cpp
     )

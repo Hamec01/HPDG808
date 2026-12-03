@@ -122,7 +122,11 @@ OVERRIDES = {
     'NF-A01': {'advFltAType': 3, 'advCutA': 300, 'advResA': 0.6, 'advLfo1Shape': 0, 'advLfo1Sync': 2, 'advMod1Amt': 0.6,
                'advMod2Amt': 0.2, 'advOscAUnison': 5, 'advOscADetune': 0.3, 'advOscASpread': 0.85, 'advOscARandPhase': 1,
                'advOscBPan': 0.3, 'advFxDrvModel': 1, 'advFxDrv': 8, 'advFxDrvMix': 1, 'advMb': 0.8, 'advWidth': 1.6,
-               'advChoMix': 0.35, 'advMonoHz': 120, 'advMbFast': 1},
+               'advChoMix': 0.35, 'advMonoHz': 120, 'advMbFast': 1,
+               # P2 (2026-12-03): peaks over 0 dBFS on notes 33 / 36 / 48 at gates 1/2 - 1 bar (the LFO's top, up to
+               # +0.84 dBFS; the leveling phrase stays at -1.2): the soft ceiling of the shipped Dancefloor mids. Under
+               # -1.9 dBFS nothing changes (note 29: -170 dB residual), on those notes peaks -0.4 dBFS, RMS <= 0.03 dB
+               'masterLimit': 1},
     # A02, recipe: a one-shot wavetable envelope (the sound froze after a beat), centroid std .2-.5: a free-running 1/4
     # wavetable LFO, the same LFO on a resonant cutoff, the FX drive, multiband, wider
     'NF-A02': {'advLfo1Env': 0, 'advLfo1Sync': 3, 'advMod1Amt': 0.45, 'advMod2Src': 1, 'advMod2Amt': 0.6, 'advCutA': 500,
@@ -136,7 +140,11 @@ OVERRIDES = {
                'advFltAType': 3, 'advCutA': 900, 'advResA': 0.5, 'advEnvA': 2,
                'advMod3Src': 1, 'advMod3Dst': 14, 'advMod3Amt': 0.5, 'advLfo1Shape': 6, 'advLfo1Sync': 5,
                'advFxDrvModel': 1, 'advFxDrv': 12, 'advFxDrvMix': 1, 'advFxShapeDrv': 10, 'advFxShapeMix': 0.4,
-               'advMb': 1, 'advWidth': 1.6, 'advMonoHz': 150, 'advMbFast': 1},
+               'advMb': 1, 'advWidth': 1.6, 'advMonoHz': 150, 'advMbFast': 1,
+               # P2 (2026-12-03), working candidate: the 5-voice unison at spread 1 cancelled in mono from note 36 up
+               # (L+R -4.5 dB at note 36, -3.6 at 48); spread .7 at the same width 1.6: -2.4 / -2.0 dB. The spread-1
+               # version stays in HPDG build/neurofunk-p1/r4_p1 for the A/B (owner's verdict in the full mix)
+               'advOscASpread': 0.7},
     # A04, recipe: centroid std .45 / range 1.3 vs NF2 Hit 102 2.6 / 8.4: the band-pass B swept by a triangle every bar,
     # resonant, filter A a band-pass on the same LFO, the FX drive, multiband, wider
     'NF-A04': {'advCutB': 400, 'advResB': 0.6, 'advLfo2Shape': 1, 'advLfo2Sync': 1, 'advMod2Amt': 0.6,
@@ -147,7 +155,10 @@ OVERRIDES = {
     # dark (cutoff 150 Hz) opened 6 octaves by a fast filter envelope, a short pitch dive (mod envelope -> pitch, +6 st
     # at the attack), less PM and saw, a lighter shaper
     'NF-B01': {'advCutA': 150, 'advEnvA': 6, 'advFenvD': 150, 'advResA': 0.4, 'advOscAPm': 0.12, 'advOscCLevel': -30,
-               'advFxShapeMix': 0.1, 'advMod2Src': 6, 'advMod2Dst': 1, 'advMod2Amt': 0.25, 'advMenvD': 70},
+               'advFxShapeMix': 0.1, 'advMod2Src': 6, 'advMod2Dst': 1, 'advMod2Amt': 0.25, 'advMenvD': 70,
+               # P2 (2026-12-03): louder up the keyboard (filter at 150 Hz with key tracking .25): notes 43 / 48 peaked
+               # +1.1 / +2.3 dBFS at any velocity; the soft ceiling as on A01: -0.7 / -0.6 dBFS, RMS unchanged
+               'masterLimit': 1},
 }
 
 
