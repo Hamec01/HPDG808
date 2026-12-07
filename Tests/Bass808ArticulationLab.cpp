@@ -106,7 +106,15 @@ int runArticulationRender(const juce::File& spec, const juce::File& out)
         const auto name = fields[0].trim();
         const auto format = juce::StringArray::fromTokens(fields[3].trim(), ":", "");
         const double rate = format[0].getDoubleValue();
-        const int block = format.size() > 1 ? format[1].getIntValue() : 512;
+        std::vector<int> blockSizes;
+        int block = 0;
+        for (const auto& value : juce::StringArray::fromTokens(format.size() > 1 ? format[1] : "512", ",", ""))
+        {
+            const int size = value.getIntValue();
+            if (size < 16 || size > 4096) { std::fprintf(stderr, "Invalid block size\n"); return 2; }
+            blockSizes.push_back(size);
+            block = std::max(block, size);
+        }
         const double bpm0 = fields[4].getDoubleValue();
         const double tailCap = fields.size() > 5 ? fields[5].getDoubleValue() : 4.0;
         if (rate < 8000.0 || rate > 768000.0 || block < 16 || block > 4096 || bpm0 < 20.0 || bpm0 > 400.0 || tailCap <= 0.0)
@@ -208,9 +216,11 @@ int runArticulationRender(const juce::File& spec, const juce::File& out)
         const auto quietNeed = static_cast<juce::int64>(0.2 * rate);
         const float quietLevel = std::pow(10.0f, -90.0f / 20.0f);
         const auto t0 = juce::Time::getMillisecondCounterHiRes();
-        for (juce::int64 start = 0; start < cap; start += block)
+        size_t blockIndex = 0;
+        for (juce::int64 start = 0; start < cap;)
         {
-            const int n = static_cast<int>(std::min<juce::int64>(block, cap - start));
+            const int requested = blockSizes[blockIndex++ % blockSizes.size()];
+            const int n = static_cast<int>(std::min<juce::int64>(requested, cap - start));
             juce::MidiBuffer midi;
             // block-rate host events (transport, tempo, automation, sample load) take effect from the block holding them
             for (; next < events.size() && sampleAt(events[next].beat) < start + n; ++next)
@@ -266,6 +276,7 @@ int runArticulationRender(const juce::File& spec, const juce::File& out)
             }
             if (tailEnd >= 0)
                 break;
+            start += n;
         }
         const double seconds = (juce::Time::getMillisecondCounterHiRes() - t0) * 0.001;
         const auto total = static_cast<int>(left.size());

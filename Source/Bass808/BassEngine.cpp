@@ -1046,6 +1046,9 @@ void BassEngine::noteOn(int note, float velocity)
 
 void BassEngine::noteOn(int note, float velocity, int mode, float glideMs)
 {
+    if (settings.engine == BassSettings::Advanced && settings.advMultibandFast
+        && settings.advMultiband > 0.001f && !isActive())
+        advFx.reset(); // the MIDI sample is exact; an idle FX tail can still span the host's previous block
     // A fresh layered patch starts at its saved level. The legacy path retains its exact gain glide.
     if ((settings.advDrawA || settings.advSampleOn) && !isActive())
         busGain = dbToGain(settings.gainDb);
@@ -1187,6 +1190,8 @@ void BassEngine::renderChunk(float* out, int n, float* side)
             processBusFilter(out, n);
             return;
         }
+        if (busy && !advWasActive && settings.advMultibandFast && settings.advMultiband > 0.001f)
+            advFx.reset(); // a fresh Fast Attack after silence must not inherit block-dependent frozen detectors
         advWasActive = true;
         std::fill(advSub.begin(), advSub.begin() + n, 0.0f);
         std::fill(advLeft.begin(), advLeft.begin() + n, 0.0f);

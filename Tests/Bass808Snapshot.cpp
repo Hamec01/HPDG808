@@ -637,6 +637,46 @@ int checkTrio()
         modern += juce::String(preset.name).startsWith("Modern - ") ? 1 : 0;
     check(modern == 0, "the old Modern presets left the bank");
 
+    auto* midChoice = dynamic_cast<juce::AudioParameterChoice*>(bass.apvts.getParameter("trioMid"));
+    auto* stabChoice = dynamic_cast<juce::AudioParameterChoice*>(bass.apvts.getParameter("trioStab"));
+    check(midChoice != nullptr && stabChoice != nullptr, "Trio choice parameters exist");
+    if (midChoice != nullptr && stabChoice != nullptr)
+    {
+        bool legacyOrder = true;
+        int midCount = 0, stabCount = 0;
+        for (const auto& preset : bassPresets())
+        {
+            const juce::String name(preset.name);
+            if (name.startsWith("Dancefloor - Mid "))
+                legacyOrder &= midChoice->choices[midCount++] == name.fromFirstOccurrenceOf(" - ", false, false);
+            if (name.startsWith("Dancefloor - Stab "))
+                legacyOrder &= stabChoice->choices[stabCount++] == name.fromFirstOccurrenceOf(" - ", false, false);
+        }
+        check(legacyOrder, "released Dancefloor Trio indices and labels stay unchanged");
+        check(midChoice->choices.size() == midCount + 4 && stabChoice->choices.size() == stabCount + 1,
+              "Trio exposes four Neurofunk mids and one Neurofunk reply");
+        set(bass, "trio", 1.0f);
+        bool neuroSounds = true;
+        for (int i = midCount; i < midChoice->choices.size(); ++i)
+        {
+            set(bass, "trioMid", static_cast<float>(i));
+            neuroSounds &= midChoice->choices[i].startsWith("Neurofunk - Mid ") && render(bass, 2, 41) > 1.0e-6;
+        }
+        for (int i = stabCount; i < stabChoice->choices.size(); ++i)
+        {
+            set(bass, "trioStab", static_cast<float>(i));
+            neuroSounds &= stabChoice->choices[i].startsWith("Neurofunk - Stab ") && render(bass, 3, 41) > 1.0e-6;
+        }
+        check(neuroSounds, "every Neurofunk Trio choice renders on its MIDI channel");
+        juce::MemoryBlock neuroState;
+        bass.getStateInformation(neuroState);
+        set(bass, "trioMid", 0.0f);
+        set(bass, "trioStab", 0.0f);
+        bass.setStateInformation(neuroState.getData(), static_cast<int>(neuroState.getSize()));
+        check(midChoice->getIndex() == midChoice->choices.size() - 1 && stabChoice->getIndex() == stabChoice->choices.size() - 1,
+              "Neurofunk Trio choices survive a saved-state roundtrip");
+    }
+
     // a state from before Trio / Low Cut: both off
     juce::MemoryBlock state;
     bass.getStateInformation(state);

@@ -169,7 +169,7 @@ juce::String valueText(const FloatParam& p, float value)
     }
     return b808::formatValue(value, p.unit);
 }
-// Trio (DnB Dancefloor's three bass lanes in one instance): MIDI channel 1 plays the sound being edited, 2 a "Mid" and
+// Trio (DnB's three bass lanes in one instance): MIDI channel 1 plays the sound being edited, 2 a "Mid" and
 // 3 a "Stab" factory preset (HPDG exports Mid Bass A / B on channels 2 / 3).
 const std::vector<const BassPreset*>& trioPresets(bool stab)
 {
@@ -184,6 +184,15 @@ const std::vector<const BassPreset*>& trioPresets(bool stab)
             else if (name.startsWith("Dancefloor - Stab "))
                 out[1].push_back(&preset);
         }
+        // Append Neurofunk after the released Dancefloor choices: saved plain indices keep their sounds.
+        for (const auto& preset : bassPresets())
+        {
+            const juce::String name(preset.name);
+            if (name.startsWith("Neurofunk - Mid "))
+                out[0].push_back(&preset);
+            else if (name.startsWith("Neurofunk - Stab "))
+                out[1].push_back(&preset);
+        }
         return out;
     }();
     return lists[stab ? 1 : 0];
@@ -193,7 +202,10 @@ juce::StringArray trioChoices(bool stab)
 {
     juce::StringArray names;
     for (const auto* preset : trioPresets(stab))
-        names.add(juce::String(preset->name).fromFirstOccurrenceOf(" - ", false, false));
+    {
+        const juce::String name(preset->name);
+        names.add(name.startsWith("Neurofunk - ") ? name : name.fromFirstOccurrenceOf(" - ", false, false));
+    }
     if (names.isEmpty())
         names.add("-");
     return names;
