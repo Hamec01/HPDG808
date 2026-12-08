@@ -391,7 +391,11 @@ Bass808Editor::Bass808Editor(Bass808Processor& processor)
     presetButton.onClick = [this] { endNaming(); presetBrowser->open(); };
     previousPreset.onClick = [this] { stepPreset(-1); };
     nextPreset.onClick = [this] { stepPreset(1); };
+#if defined(HPDG808_SERUM_IMPORT)
+    saveButton.setTooltip("Save this sound as a preset in " + bassUserPresetFolder().getFullPathName());
+#else
     saveButton.setTooltip("Save this sound as a preset (Documents/HamloProd/Bass808 Presets, shared with HPDG)");
+#endif
     saveButton.onClick = [this] { savePreset(); };
     addAndMakeVisible(presetButton);
     addAndMakeVisible(previousPreset);
@@ -504,6 +508,9 @@ Bass808Editor::Bass808Editor(Bass808Processor& processor)
     addAndMakeVisible(*sectionStrip);
     presetBrowser = std::make_unique<BassPresetBrowser>(bass);
     presetBrowser->onLoaded = [this] { updatePresetName(); sectionStrip->clearSelections(); };
+#if defined(HPDG808_SERUM_IMPORT)
+    presetBrowser->onSerumImport = [this](bool folder) { chooseSerumPresets(folder); };
+#endif
     addChildComponent(*presetBrowser);
     updatePresetName();
 
@@ -515,6 +522,10 @@ Bass808Editor::Bass808Editor(Bass808Processor& processor)
 
 Bass808Editor::~Bass808Editor()
 {
+#if defined(HPDG808_SERUM_IMPORT)
+    if (serumImportProcess != nullptr && serumImportProcess->isRunning())
+        serumImportProcess->kill();
+#endif
     play.reset(); // PlayButton stops the screen's transport before the screen is destroyed.
     setLookAndFeel(nullptr);
 }
@@ -705,9 +716,141 @@ void Bass808Editor::timerCallback()
         sectionStrip->clearSelections();
     }
     sectionStrip->sync();
+#if defined(HPDG808_SERUM_IMPORT)
+    updateSerumImport();
+#endif
     if (messageTicks > 0 && --messageTicks == 0)
         repaint();
 }
+
+#if defined(HPDG808_SERUM_IMPORT)
+void Bass808Editor::chooseSerumPresets(bool folder)
+{
+    if (serumImportProcess != nullptr)
+        return;
+
+    chooser = std::make_unique<juce::FileChooser>(folder ? "Choose a Serum preset folder" : "Choose Serum presets",
+                                                  juce::File(), folder ? "*" : "*.fxp;*.SerumPreset", true, false, this);
+    const auto browseFlags = juce::FileBrowserComponent::openMode
+        | (folder ? juce::FileBrowserComponent::canSelectDirectories
+                  : juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectMultipleItems);
+    const juce::Component::SafePointer<Bass808Editor> editor(this);
+    chooser->launchAsync(browseFlags, [editor](const juce::FileChooser& result)
+    {
+        if (editor != nullptr && !result.getResults().isEmpty())
+            editor->startSerumImport(result.getResults());
+    });
+}
+
+void Bass808Editor::startSerumImport(const juce::Array<juce::File>& files)
+{
+    const auto app = juce::File::getSpecialLocation(juce::File::currentExecutableFile);
+    const auto worker = app.getSiblingFile("serum-import").getChildFile("serum-import.exe");
+    if (!worker.existsAsFile())
+    {
+        showSerumImportResult("The bundled converter is missing. Keep the serum-import folder beside this app.", true);
+        return;
+    }
+
+    const auto library = bassUserPresetFolder();
+    const auto reports = library.getChildFile("Reports");
+    const auto folderResult = reports.createDirectory();
+    if (folderResult.failed())
+    {
+        showSerumImportResult("Could not create the import reports folder. " + folderResult.getErrorMessage(), true);
+        return;
+    }
+
+    juce::Array<juce::var> paths;
+    for (const auto& file : files)
+        paths.add(file.getFullPathName());
+    auto manifest = std::make_unique<juce::TemporaryFile>(".json");
+    if (!manifest->getFile().replaceWithText(juce::JSON::toString(juce::var(paths))))
+    {
+        showSerumImportResult("Could not prepare the selected files for import.", true);
+        return;
+    }
+
+    const auto report = reports.getChildFile("Serum import " + juce::Uuid().toString() + ".json");
+    auto process = std::make_unique<juce::ChildProcess>();
+    if (!process->start({ worker.getFullPathName(), "--input-list", manifest->getFile().getFullPathName(),
+                          "--flatten", "--out", library.getFullPathName(), "--report", report.getFullPathName() }, 0))
+    {
+        showSerumImportResult("Could not start the bundled Serum converter.", true);
+        return;
+    }
+
+    serumImportReport = report;
+    serumImportInputs = std::move(manifest);
+    serumImportProcess = std::move(process);
+    presetBrowser->setSerumImportActive(true);
+}
+
+void Bass808Editor::updateSerumImport()
+{
+    if (serumImportProcess == nullptr || serumImportProcess->isRunning())
+        return;
+
+    const auto exitCode = serumImportProcess->getExitCode();
+    serumImportProcess.reset();
+    serumImportInputs.reset();
+    presetBrowser->setSerumImportActive(false);
+
+    const auto report = juce::JSON::parse(serumImportReport);
+    const auto records = report.getProperty("presets", {});
+    const auto* rows = records.getArray();
+    if (rows == nullptr)
+    {
+        showSerumImportResult("Import stopped before producing a report (exit " + juce::String(exitCode) + ").", true);
+        return;
+    }
+
+    int imported = 0, approximated = 0, skipped = 0;
+    juce::String firstError;
+    for (const auto& row : *rows)
+    {
+        const auto status = row.getProperty("status", {}).toString();
+        if (status == "error")
+        {
+            ++skipped;
+            if (firstError.isEmpty())
+                firstError = row.getProperty("error", {}).toString();
+        }
+        else
+        {
+            ++imported;
+            approximated += status == "approximate" ? 1 : 0;
+        }
+    }
+
+    if (imported > 0)
+        presetBrowser->showImportedPresets();
+
+    juce::String summary = rows->isEmpty() ? juce::String("No Serum presets were found.")
+        : "Imported " + juce::String(imported) + " to My presets. " + juce::String(approximated)
+            + " with conversion notes, " + juce::String(skipped) + " skipped.";
+    if (firstError.isNotEmpty())
+        summary << "\n\n" << firstError.substring(0, 360);
+    showSerumImportResult(summary, imported == 0 || skipped > 0, serumImportReport);
+}
+
+void Bass808Editor::showSerumImportResult(const juce::String& summary, bool warning, const juce::File& report)
+{
+    if (report == juce::File())
+    {
+        juce::AlertWindow::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon, "Serum Import", summary, "OK", this);
+        return;
+    }
+
+    juce::AlertWindow::showOkCancelBox(warning ? juce::MessageBoxIconType::WarningIcon : juce::MessageBoxIconType::InfoIcon,
+                                       "Serum Import", summary, "Show report", "Close", this,
+                                       juce::ModalCallbackFunction::create([report](int showReport)
+                                       {
+                                           if (showReport != 0)
+                                               report.revealToUser();
+                                       }));
+}
+#endif
 
 void Bass808Editor::chooseSample()
 {
@@ -802,7 +945,11 @@ void Bass808Editor::paint(juce::Graphics& g)
     g.drawText("HPDG 808", 18, 10, 150, 30, juce::Justification::centredLeft);
     g.setColour(colour::textMuted);
     g.setFont(juce::FontOptions(11.0f));
+#if defined(HPDG808_SERUM_IMPORT)
+    g.drawText("SERUM IMPORT  /  HAMLOPROD", 19, 38, 200, 14, juce::Justification::centredLeft);
+#else
     g.drawText("BASS INSTRUMENT  /  HAMLOPROD", 19, 38, 200, 14, juce::Justification::centredLeft);
+#endif
     g.setFont(juce::FontOptions(11.5f));
     g.drawText("PRESET", 196, 8, 60, 14, juce::Justification::centredLeft);
 

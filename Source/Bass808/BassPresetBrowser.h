@@ -38,6 +38,22 @@ public:
         closeButton.onClick = [this] { dismiss(); };
         load.onClick = [this] { applyRow(list.getSelectedRow(), true); };
         for (auto* button : { &clear, &closeButton, &load }) addAndMakeVisible(*button);
+#if defined(HPDG808_SERUM_IMPORT)
+        serumImport.setTooltip("Import Serum 1 or Serum 2 presets into this edition's library");
+        serumImport.onClick = [this]
+        {
+            juce::PopupMenu menu;
+            menu.addItem(1, "Import Serum files...");
+            menu.addItem(2, "Import a Serum folder...");
+            const juce::Component::SafePointer<BassPresetBrowser> self(this);
+            menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(serumImport), [self](int item)
+            {
+                if (self != nullptr && item != 0 && self->onSerumImport)
+                    self->onSerumImport(item == 2);
+            });
+        };
+        addAndMakeVisible(serumImport);
+#endif
         static const char* labels[] { "All sounds", "Factory", "My presets", "Favorites" };
         for (size_t i = 0; i < banks.size(); ++i)
         {
@@ -71,6 +87,21 @@ public:
 
     ~BassPresetBrowser() override { list.setModel(nullptr); }
     std::function<void()> onLoaded, onClose;
+#if defined(HPDG808_SERUM_IMPORT)
+    std::function<void(bool)> onSerumImport;
+
+    void setSerumImportActive(bool active)
+    {
+        serumImport.setEnabled(!active);
+        serumImport.setButtonText(active ? "IMPORTING..." : "IMPORT SERUM");
+    }
+
+    void showImportedPresets()
+    {
+        resetFilters(2);
+        refresh();
+    }
+#endif
 
     void open()
     {
@@ -199,6 +230,9 @@ public:
         const auto panel = panelBounds();
         const int x = panel.getX() + 208, right = panel.getRight() - 24, top = panel.getY();
         closeButton.setBounds(panel.getRight() - 72, top + 20, 48, 28);
+#if defined(HPDG808_SERUM_IMPORT)
+        serumImport.setBounds(closeButton.getX() - 144, top + 20, 136, 28);
+#endif
         search.setBounds(x, top + 82, right - x - 66, 36);
         clear.setBounds(right - 58, top + 82, 58, 36);
         category.setBounds(x, top + 150, 180, 28);
@@ -242,13 +276,13 @@ private:
         return {};
     }
 
-    void resetFilters()
+    void resetFilters(int library = 0)
     {
         search.clear();
         category.setSelectedId(1, juce::dontSendNotification);
         character.setSelectedId(1, juce::dontSendNotification);
-        bank = 0; selectedGenre = {};
-        banks[0].setToggleState(true, juce::dontSendNotification);
+        bank = library; selectedGenre = {};
+        banks[static_cast<size_t>(bank)].setToggleState(true, juce::dontSendNotification);
         if (!genreButtons.empty()) genreButtons[0]->setToggleState(true, juce::dontSendNotification);
         filter();
     }
@@ -364,6 +398,9 @@ private:
     juce::TextEditor search;
     juce::ComboBox category, character;
     juce::TextButton clear { "CLEAR" }, closeButton { "ESC" }, load { "LOAD SOUND" };
+#if defined(HPDG808_SERUM_IMPORT)
+    juce::TextButton serumImport { "IMPORT SERUM" };
+#endif
     std::array<juce::TextButton, 4> banks;
     std::vector<std::unique_ptr<juce::TextButton>> genreButtons;
     juce::ListBox list;

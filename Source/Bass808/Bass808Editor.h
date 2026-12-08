@@ -48,6 +48,12 @@ private:
     void loadSample(const juce::File& file);
     void chooseReference();
     void loadReference(const juce::File& file);
+#if defined(HPDG808_SERUM_IMPORT)
+    void chooseSerumPresets(bool folder);
+    void startSerumImport(const juce::Array<juce::File>& files);
+    void updateSerumImport();
+    void showSerumImportResult(const juce::String& summary, bool warning, const juce::File& report = {});
+#endif
     void updatePresetName();
     void savePreset();
     void writePreset(const juce::String& name);
@@ -79,6 +85,11 @@ private:
     std::unique_ptr<SectionStrip> sectionStrip;
     std::unique_ptr<BassPresetBrowser> presetBrowser;
     std::unique_ptr<juce::FileChooser> chooser;
+#if defined(HPDG808_SERUM_IMPORT)
+    std::unique_ptr<juce::ChildProcess> serumImportProcess;
+    std::unique_ptr<juce::TemporaryFile> serumImportInputs;
+    juce::File serumImportReport;
+#endif
     juce::String message;
     int messageTicks = 0;
     bool dragOver = false;

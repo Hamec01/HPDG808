@@ -108,6 +108,11 @@ juce::String BassExport::fileName(const juce::String& presetName, int note)
 
 juce::File BassExport::exportFolder()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("HamloProd").getChildFile("Bass808 Exports");
+#if defined(HPDG808_SERUM_IMPORT)
+    constexpr auto folder = "Bass808 Serum Exports";
+#else
+    constexpr auto folder = "Bass808 Exports";
+#endif
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("HamloProd").getChildFile(folder);
 }
 } // namespace bbg

@@ -180,7 +180,12 @@ BassSettings bassSettingsFromTree(const juce::ValueTree& tree)
 
 juce::File bassUserPresetFolder()
 {
-    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("HamloProd").getChildFile("Bass808 Presets");
+#if defined(HPDG808_SERUM_IMPORT)
+    constexpr auto folder = "Bass808 Serum Presets";
+#else
+    constexpr auto folder = "Bass808 Presets";
+#endif
+    return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("HamloProd").getChildFile(folder);
 }
 
 juce::Array<juce::File> bassUserPresetFiles()
