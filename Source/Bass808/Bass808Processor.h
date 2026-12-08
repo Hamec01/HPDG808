@@ -135,6 +135,7 @@ private:
     std::atomic<int> scopeWrite { 0 };
     std::atomic<int> lastPlayedNote { 36 };
     std::atomic<float> outputPeak { 0.0f };
+    std::vector<std::atomic<float>*> floatRaw, choiceRaw, boolRaw, advancedRaw; // the parameter tables' values, in order
     std::vector<std::shared_ptr<const BassSample>> retired; // freed here, never on the audio thread
     std::shared_ptr<const BassDrawWave> drawnWave;
     std::mutex drawPublisherMutex;

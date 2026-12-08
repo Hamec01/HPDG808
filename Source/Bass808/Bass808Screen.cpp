@@ -628,13 +628,15 @@ void Bass808Screen::timerCallback()
         clearButton.setEnabled(enabled);
     }
     // re-render the previews when the knobs, the sample or the note changed (and then held still 100 ms)
-    std::vector<float> now;
+    // reuses its storage: no allocation 30 times a second
+    auto& now = parameterScratch;
+    now.clear();
     for (auto* parameter : bass.getParameters())
         now.push_back(parameter->getValue());
     const auto sample = bass.getSample();
     if (now != snapshot || sample != renderedSample || bass.lastNote() != renderedNote)
     {
-        snapshot = std::move(now);
+        std::swap(snapshot, now);
         renderedSample = sample;
         renderedNote = bass.lastNote();
         settleTicks = 3;

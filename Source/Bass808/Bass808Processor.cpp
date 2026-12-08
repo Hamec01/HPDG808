@@ -298,6 +298,12 @@ Bass808Processor::Bass808Processor()
     : juce::AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
       apvts(*this, nullptr, "HPDG808", createLayout())
 {
+    // currentSettings() runs on the audio thread every block: the parameter values are looked up once here,
+    // in the tables' order, instead of by name per block
+    for (const auto& p : floatParams()) floatRaw.push_back(apvts.getRawParameterValue(p.id));
+    for (const auto& p : choiceParams()) choiceRaw.push_back(apvts.getRawParameterValue(p.id));
+    for (const auto& p : boolParams()) boolRaw.push_back(apvts.getRawParameterValue(p.id));
+    for (const auto& p : advancedParams()) advancedRaw.push_back(apvts.getRawParameterValue(p.id));
     applyPreset(0);
 }
 
@@ -348,14 +354,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout Bass808Processor::createLayo
 BassSettings Bass808Processor::currentSettings() const
 {
     BassSettings s;
+    size_t i = 0;
     for (const auto& p : floatParams())
-        s.*(p.field) = apvts.getRawParameterValue(p.id)->load();
+        s.*(p.field) = floatRaw[i++]->load();
+    i = 0;
     for (const auto& p : choiceParams())
-        s.*(p.field) = juce::roundToInt(apvts.getRawParameterValue(p.id)->load());
+        s.*(p.field) = juce::roundToInt(choiceRaw[i++]->load());
+    i = 0;
     for (const auto& p : boolParams())
-        s.*(p.field) = apvts.getRawParameterValue(p.id)->load() >= 0.5f;
+        s.*(p.field) = boolRaw[i++]->load() >= 0.5f;
+    i = 0;
     for (const auto& p : advancedParams())
-        p.set(s, apvts.getRawParameterValue(p.id)->load());
+        p.set(s, advancedRaw[i++]->load());
     s.drawnWave = getDrawWave();
     return s;
 }

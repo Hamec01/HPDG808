@@ -83,6 +83,7 @@ private:
     Mode mode = Synth;
     BassSettings settings;
     std::vector<float> snapshot;
+    std::vector<float> parameterScratch; // the timer's read of the parameters, kept between ticks
     std::shared_ptr<const BassSample> renderedSample;
     int renderedNote = -1;
     int settleTicks = -1;
