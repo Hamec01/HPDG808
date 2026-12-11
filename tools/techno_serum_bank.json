@@ -1,0 +1,198 @@
+[
+ {
+  "slot": 1,
+  "name": "Peak Time - Dirty Saw Drive",
+  "serum": "sm_ddt_bass_techno_bass_4",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -3.043
+ },
+ {
+  "slot": 2,
+  "name": "Peak Time - FM Punch",
+  "serum": "BA Tech Step FM [SD]",
+  "pack": "Serum factory Bass",
+  "gainDb": -10.51
+ },
+ {
+  "slot": 3,
+  "name": "Peak Time - Poly Stack",
+  "serum": "sm_ddt_bass_chicago_deep_3",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -11.983
+ },
+ {
+  "slot": 4,
+  "name": "Peak Time - Square Stomp",
+  "serum": "sm_ddt_bass_stompy",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -10.645
+ },
+ {
+  "slot": 5,
+  "name": "Hypnotic - FM Roll",
+  "serum": "sm_ddt_bass_techno_bass_1",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -4.659
+ },
+ {
+  "slot": 6,
+  "name": "Hypnotic - Warm Pulse",
+  "serum": "sm_ddt_bass_techno_bass_3",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -8.854
+ },
+ {
+  "slot": 7,
+  "name": "Hypnotic - Moving Reese",
+  "serum": "sm_ddt_bass_moving_around",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -5.968
+ },
+ {
+  "slot": 8,
+  "name": "Hypnotic - Creamy Juno",
+  "serum": "sm_ddt_bass_fat_and_creamy",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -7.279
+ },
+ {
+  "slot": 9,
+  "name": "Minimal - Short Sub",
+  "serum": "PML_TPK_Bass_003",
+  "pack": "PML Overdrive Techno",
+  "gainDb": -6.35
+ },
+ {
+  "slot": 10,
+  "name": "Minimal - Donk",
+  "serum": "sm_ddt_bass_donky",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -6.656
+ },
+ {
+  "slot": 11,
+  "name": "Minimal - Wavetable Donk",
+  "serum": "sm_ddt_bass_wavetable_donk",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -5.475
+ },
+ {
+  "slot": 12,
+  "name": "Minimal - Deep Wobble",
+  "serum": "sm_ddt_bass_deep_whobble",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": 11.198
+ },
+ {
+  "slot": 13,
+  "name": "Detroit - Chicago Deep",
+  "serum": "sm_ddt_bass_chicago_deep_1",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": 2.028
+ },
+ {
+  "slot": 14,
+  "name": "Detroit - Chicago Wave",
+  "serum": "sm_ddt_bass_chicago_deep_2",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": 3.539
+ },
+ {
+  "slot": 15,
+  "name": "Detroit - Vintage",
+  "serum": "sm_ddt_bass_vintage",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -4.0
+ },
+ {
+  "slot": 16,
+  "name": "Detroit - Juno PWM",
+  "serum": "PML_TPK_Bass_001",
+  "pack": "PML Overdrive Techno",
+  "gainDb": -3.56
+ },
+ {
+  "slot": 17,
+  "name": "Dub - Wet Low",
+  "serum": "sm_ddt_bass_wet_and_low",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -6.49
+ },
+ {
+  "slot": 18,
+  "name": "Dub - Reso Fifth",
+  "serum": "sm_ddt_bass_wet_reso",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -4.979
+ },
+ {
+  "slot": 19,
+  "name": "Dub - Floppy",
+  "serum": "sm_ddt_bass_floppy_bass",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": 4.888
+ },
+ {
+  "slot": 20,
+  "name": "Dub - Deep PWM",
+  "serum": "PML_TPK_Bass_002",
+  "pack": "PML Overdrive Techno",
+  "gainDb": 5.88
+ },
+ {
+  "slot": 21,
+  "name": "Acid - Classic Line",
+  "serum": "PML_TPK_Acid_001",
+  "pack": "PML Overdrive Techno",
+  "gainDb": 6.907
+ },
+ {
+  "slot": 22,
+  "name": "Acid - Squelch",
+  "serum": "PML_TPK_Acid_002",
+  "pack": "PML Overdrive Techno",
+  "gainDb": -4.33
+ },
+ {
+  "slot": 23,
+  "name": "Acid - Round Acid",
+  "serum": "PML_TPK_Acid_003",
+  "pack": "PML Overdrive Techno",
+  "gainDb": 8.311
+ },
+ {
+  "slot": 24,
+  "name": "Acid - Animal Squelch",
+  "serum": "sm_ddt_bass_techno_bass_2",
+  "pack": "Sample Magic Deep & Dub Techno",
+  "gainDb": -8.565
+ },
+ {
+  "slot": 25,
+  "name": "Hard - Sludge",
+  "serum": "BA Sludgecrank [SN]",
+  "pack": "Serum factory Bass",
+  "gainDb": -12.309
+ },
+ {
+  "slot": 26,
+  "name": "Hard - Drill Drive",
+  "serum": "BA Drill [CFA]",
+  "pack": "Serum factory Bass",
+  "gainDb": -13.065
+ },
+ {
+  "slot": 27,
+  "name": "Hard - Kream Grind",
+  "serum": "BA Complextro 2 [CFA]",
+  "pack": "Serum factory Bass",
+  "gainDb": -11.863
+ },
+ {
+  "slot": 28,
+  "name": "Hard - Crushed",
+  "serum": "BA Downsampler [FN]",
+  "pack": "Serum factory Bass",
+  "gainDb": -7.911
+ }
+]

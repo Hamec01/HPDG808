@@ -93,21 +93,22 @@ const std::optional<BassPresetFile>& ownerFactoryPatch(int id)
     // Built once while constructing the bank, before processing audio. Voices retain these immutable buffers.
     static const auto bank = []
     {
-        // ids 1-48: Boom Bap (Factory/BoomBap/BBnn); ids 101-199: DarkTrap (Factory/DarkTrap/DTnn, id = 100 + nn)
-        std::array<std::optional<BassPresetFile>, 199> result;
+        // ids 1-48: Boom Bap (Factory/BoomBap/BBnn); ids 101-199: DarkTrap (Factory/DarkTrap/DTnn, id = 100 + nn);
+        // ids 201-299: Techno (Factory/Techno/TCnn, id = 200 + nn: the Serum-built bank, 2026-12-11)
+        std::array<std::optional<BassPresetFile>, 299> result;
         for (int id = 1; id <= static_cast<int>(result.size()); ++id)
         {
-            if (id > 48 && id <= 100)
+            if ((id > 48 && id <= 100) || id == 200)
                 continue;
-            const auto name = juce::String(id <= 48 ? "BB" : "DT")
-                            + juce::String(id <= 48 ? id : id - 100).paddedLeft('0', 2) + "_hpbass";
+            const auto name = juce::String(id <= 48 ? "BB" : id <= 199 ? "DT" : "TC")
+                            + juce::String(id <= 48 ? id : id <= 199 ? id - 100 : id - 200).paddedLeft('0', 2) + "_hpbass";
             int bytes = 0;
             const auto* data = BassFactoryData::getNamedResource(name.toRawUTF8(), bytes);
             if (data != nullptr && bytes > 0) result[static_cast<size_t>(id - 1)] = readBassPresetData(data, static_cast<size_t>(bytes));
         }
         return result;
     }();
-    return bank[static_cast<size_t>(juce::jlimit(1, 199, id) - 1)];
+    return bank[static_cast<size_t>(juce::jlimit(1, 299, id) - 1)];
 }
 
 template <size_t N>
@@ -124,7 +125,7 @@ std::vector<BassPreset> readPresets(const PresetRow (&rows)[N])
         if (row.factoryPatch > 0)
         {
             const auto& patch = ownerFactoryPatch(row.factoryPatch);
-            jassert(patch && patch->sample && patch->settings.drawnWave);
+            jassert(patch); // Boom Bap / DarkTrap carry a sample and a Draw Wave; a Techno patch may have neither
             if (patch)
             {
                 auto content = std::make_shared<BassPresetContent>();

@@ -14,7 +14,8 @@ add_subdirectory(JUCE)
 include(CTest)
 
 file(GLOB BASS_FACTORY_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/BoomBap/*.hpbass"
-                                                 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/DarkTrap/*.hpbass")
+                                                 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/DarkTrap/*.hpbass"
+                                                 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/Techno/*.hpbass")
 juce_add_binary_data(HPDG808_BassFactoryData NAMESPACE BassFactoryData HEADER_NAME BassFactoryData.h SOURCES ${BASS_FACTORY_PATCHES})
 
 juce_add_plugin(HPDG808

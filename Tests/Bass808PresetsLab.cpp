@@ -125,14 +125,16 @@ int runBass808PresetsLab(const juce::File& out)
     check(browser->resultCount() == 0 && bass.presetName() == unchanged, "Empty results cannot load an unrelated sound");
     check(capture(*editor, out.getChildFile("preset-browser-empty.png")), "Captured the empty search state");
     setSearch("");
-    category->setText("Reese", juce::dontSendNotification); category->onChange();
-    bool onlyReese = browser->resultCount() > 0;
+    // "Synth Bass" (saw / square): the factory bank's only Reese preset left with the old Techno bank (2026-12-11)
+    category->setText("Synth Bass", juce::dontSendNotification); category->onChange();
+    bool onlySynth = browser->resultCount() > 0 && browser->resultCount() < bass.getNumPrograms();
     for (int i = 0, count = browser->resultCount(); i < count; ++i)
     {
         browser->step(1);
-        onlyReese &= bass.currentSettings().wave == BassSettings::Reese;
+        const auto wave = bass.currentSettings().wave;
+        onlySynth &= wave == BassSettings::Saw || wave == BassSettings::Square;
     }
-    check(onlyReese, "Navigation respects the category filter");
+    check(onlySynth, "Navigation respects the category filter");
     category->setSelectedId(1, juce::dontSendNotification); category->onChange();
     character->setText("Warm", juce::dontSendNotification); character->onChange();
     check(browser->resultCount() > 0 && browser->resultCount() < bass.getNumPrograms(), "Character filter narrows the library");
