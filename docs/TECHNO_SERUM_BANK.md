@@ -4,7 +4,7 @@ Owner (2026-12-11): rebuild the HPDG 808 Techno presets completely, from the Ser
 The 28 released Techno program slots (161-188 in `BassFactoryPresets.inc`) keep their numbers and now load
 `Source/Bass808/Factory/Techno/TC01..TC28.hpbass` (factory patch ids 201-228). The 28 old fitted presets moved to
 `BassRetiredPresets.inc` (recognised in saved projects, not in the browser or the Sub808 rotation). HPDG picks them by
-substyle prefix (Peak Time / Hypnotic / Minimal / Detroit / Dub / Acid / Hard), 4 each.
+substyle prefix (Driving (named Peak Time until 2026-12-16) / Hypnotic / Minimal / Detroit / Dub / Acid / Hard), 4 each.
 
 ## How they are made (`tools/techno_serum_bank.py`)
 
@@ -27,10 +27,10 @@ custom envelope curves, a second wavetable (played as saw).
 
 | Slot | Name | Source | Wavetable | Filter env | RMS / peak dB | sub / mid share |
 |---|---|---|---|---|---|---|
-| TC01 | Peak Time - Dirty Saw Drive | Sample Magic Deep & Dub Techno: `sm_ddt_bass_techno_bass_4` | DirtySaw.wav fr 3 | +6.00 oct | -13.95 / -0.24 | 0.082 / 0.469 |
-| TC02 | Peak Time - FM Punch | Serum factory Bass: `BA Tech Step FM [SD]` | basic shapes | — | -13.93 / -0.96 | 0.441 / 0.177 |
-| TC03 | Peak Time - Poly Stack | Sample Magic Deep & Dub Techno: `sm_ddt_bass_chicago_deep_3` | CFC_squ_0001.wav fr 80 | — | -14.03 / -4.83 | 0.310 / 0.301 |
-| TC04 | Peak Time - Square Stomp | Sample Magic Deep & Dub Techno: `sm_ddt_bass_stompy` | PerfectSQSteps.wav fr 0 | +6.00 oct | -13.99 / -5.58 | 0.533 / 0.124 |
+| TC01 | Driving - Dirty Saw Drive | Sample Magic Deep & Dub Techno: `sm_ddt_bass_techno_bass_4` | DirtySaw.wav fr 3 | +6.00 oct | -13.95 / -0.24 | 0.082 / 0.469 |
+| TC02 | Driving - FM Punch | Serum factory Bass: `BA Tech Step FM [SD]` | basic shapes | — | -13.93 / -0.96 | 0.441 / 0.177 |
+| TC03 | Driving - Poly Stack | Sample Magic Deep & Dub Techno: `sm_ddt_bass_chicago_deep_3` | CFC_squ_0001.wav fr 80 | — | -14.03 / -4.83 | 0.310 / 0.301 |
+| TC04 | Driving - Square Stomp | Sample Magic Deep & Dub Techno: `sm_ddt_bass_stompy` | PerfectSQSteps.wav fr 0 | +6.00 oct | -13.99 / -5.58 | 0.533 / 0.124 |
 | TC05 | Hypnotic - FM Roll | Sample Magic Deep & Dub Techno: `sm_ddt_bass_techno_bass_1` | FMFM.wav fr 16 | +6.00 oct | -14.02 / -3.05 | 0.504 / 0.129 |
 | TC06 | Hypnotic - Warm Pulse | Sample Magic Deep & Dub Techno: `sm_ddt_bass_techno_bass_3` | Basic_Wrd.wav fr 4 | +6.00 oct | -14.05 / -7.80 | 0.466 / 0.181 |
 | TC07 | Hypnotic - Moving Reese | Sample Magic Deep & Dub Techno: `sm_ddt_bass_moving_around` | Reesey Mess 3 [SL].wav fr 2 | — | -13.99 / -3.33 | 0.282 / 0.370 |

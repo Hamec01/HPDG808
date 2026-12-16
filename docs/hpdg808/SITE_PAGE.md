@@ -44,7 +44,7 @@ Cards (label / title / text):
 
 1. `01 / PRESETS` — **212 SOUNDS BY STYLE**
    Boom Bap, Trap, Rap, Drill, DnB, Techno and Atmospheric, each split into its substyles: Dusty, Jazzy, Dark Trap,
-   Rage, Memphis, Neurofunk, Liquid, Peak Time and more. Clean, levelled, ready to play.
+   Rage, Memphis, Neurofunk, Liquid, Driving and more. Clean, levelled, ready to play.
 
 2. `02 / SOUND` — **MATCHED TO REAL 808s**
    The presets were fitted to over a thousand professional bass one-shots: the punch, the tone and the decay

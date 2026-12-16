@@ -1,28 +1,28 @@
 [
  {
   "slot": 1,
-  "name": "Peak Time - Dirty Saw Drive",
+  "name": "Driving - Dirty Saw Drive",
   "serum": "sm_ddt_bass_techno_bass_4",
   "pack": "Sample Magic Deep & Dub Techno",
   "gainDb": -3.043
  },
  {
   "slot": 2,
-  "name": "Peak Time - FM Punch",
+  "name": "Driving - FM Punch",
   "serum": "BA Tech Step FM [SD]",
   "pack": "Serum factory Bass",
   "gainDb": -10.51
  },
  {
   "slot": 3,
-  "name": "Peak Time - Poly Stack",
+  "name": "Driving - Poly Stack",
   "serum": "sm_ddt_bass_chicago_deep_3",
   "pack": "Sample Magic Deep & Dub Techno",
   "gainDb": -11.983
  },
  {
   "slot": 4,
-  "name": "Peak Time - Square Stomp",
+  "name": "Driving - Square Stomp",
   "serum": "sm_ddt_bass_stompy",
   "pack": "Sample Magic Deep & Dub Techno",
   "gainDb": -10.645
