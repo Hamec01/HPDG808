@@ -98,7 +98,7 @@ struct BassSettings
     // sub (DnB Dancefloor's Mid A / Mid B lanes) keeps its lows out of the sub's band (the lane's FILTER is the user's).
     float lowCutHz = 0.0f;
 
-    // master (BassMaster, the HPDG 808 plugin only; the defaults pass the sound untouched)
+    // master (BassMaster, HPDG and HPDG 808; the defaults pass the sound untouched)
     int masterSub = 0;               // 0 off, 1 Cut, 2 Boost
     float masterSubHz = 30.0f;       // 10 .. 150
     float masterFreqHz = 150.0f;     // under it: mono, GAIN; above it: WIDTH
@@ -112,6 +112,21 @@ struct BassSettings
     float masterReleaseMs = 150.0f;
     float masterDynamics = 0.0f;     // -1 compress .. 1 expand
     bool masterLimit = false;
+    // Ratio > 1 selects manual compression instead of the bipolar auto dynamics.
+    // Drop = 0 bypasses both extra decay stages. Punch is independent of pitch.
+    float masterAttackMs = 3.0f;
+    float masterRatio = 1.0f;
+    float masterMakeupDb = 0.0f;
+    float masterMix = 100.0f;
+    float masterWeightDb = 0.0f;
+    float masterBodyDb = 0.0f;
+    float masterPresenceDb = 0.0f;
+    float masterClipDb = 0.0f;
+    float hitDb = 0.0f;
+    float dropDb = 0.0f;
+    float dropMs = 250.0f;
+    float tailSeconds = 1.5f;
+
 
     // ---- Advanced engine (Bass Architecture 2.0, docs/bass-architecture/WORKPLAN.md). engine = Classic ignores
     // every adv field, so a Classic sound stays bit-identical. Advanced shares the note lifecycle (held stack,
@@ -128,6 +143,14 @@ struct BassSettings
                       // envelope at -1 grows the wobble over the note (the Taxman pitch-bend wobble).
                       DestLfo1Depth, DestLfo2Depth, DestLfo3Depth, DestLfo4Depth,
                       NumModDests }; // append only: saved slots hold the numbers
+    enum AdvWarp
+    {
+        WarpOff = 0,
+        WarpFm,    // phase modulation by the next oscillator that is on (A <- B <- C), else by a sine of its own
+        WarpSync,  // the wave restarts with the note while running 1 .. 8 times as fast (windowed: no reset click)
+        WarpFold,  // sine wavefolder, 1 .. 8 times over
+        WarpPwm    // the first half of the cycle squeezed from 50 % to 5 %: pulse width on a square, a lean on the rest
+    };
     struct AdvOsc
     {
         bool on = false;
@@ -148,6 +171,9 @@ struct BassSettings
         bool audible = true;      // off: only modulates (PM)
         int table = 0;            // Wavetable: BassWavetable.h's tables (0 Basic Shapes, 1 Kick Pulse, ...)
         float wtPos = 0.0f;       // Wavetable: the Position along the table, 0 .. 1
+        // 2026-12-20 (one Warp per oscillator, on any wave; Off or 0 % = the plain oscillator, bit for bit)
+        int warp = 0;             // AdvWarp
+        float warpAmount = 0.0f;  // 0 .. 1; the "OSC x PM / Warp" modulation targets move it too
     };
     struct AdvEnv
     {
@@ -214,6 +240,11 @@ struct BassSettings
     // once and its gain set on that sample, so a note after a gap is not let through at the lift the gap earned
     // (+18 dB x Amount for up to Time / 4). Between onsets the multiband runs as without it. Off: as before.
     bool advMultibandFast = false;
+    // 2026-12-20: OSC A plays the whole Classic sound (the SYNTH / SAMPLE / MIX / FILTER tabs: its drawn wave, drive,
+    // envelope, sample) instead of a wave of its own. At the Advanced defaults it is the Classic sound itself; OSC A's
+    // pitch, level, pan, PM and Warp, the filters, modulation and FX then work on it.
+    bool advSynthA = false;
+    bool synthInA() const noexcept { return engine == Advanced && advSynthA && advOsc[0].on; }
 
     // play
     int mode = Glide;

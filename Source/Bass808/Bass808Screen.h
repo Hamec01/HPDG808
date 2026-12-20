@@ -17,15 +17,19 @@ namespace bbg
 //   SAMPLE   the loaded sample with its start / loop / end markers (drag them)
 //   MIX      the synth layer, the sample layer and the sum over the first 0.6 s; drag the handoff point
 //   FX       the filter's response with the note's harmonics under it; the saturator's curve and harmonics
+//   OSCILLATOR (ADVANCED, OSC A / B / C)   that oscillator's one cycle and harmonics as its knobs move, its wave
+//            without the Warp behind it
 //   MASTER   the master's response (sub filter, low band), what stays mono and what is spread; the dynamics'
 //            curve with the live gain and the left / right correlation
 class Bass808Screen final : public juce::Component, private juce::Timer
 {
 public:
-    enum Mode { Synth = 0, Sample, Mix, Effects, Master };
+    enum Mode { Synth = 0, Sample, Mix, Effects, Master, Oscillator };
 
     explicit Bass808Screen(Bass808Processor&);
     void setMode(Mode newMode);
+    void setHint(const juce::String& text); // ADVANCED: what its open page needs to be heard, empty: nothing
+    void setOscillator(int index); // ADVANCED's OSC A / B / C: the one Oscillator mode draws
     std::function<void()> onNewPreset;
     std::function<void()> onLoadReference;
     bool usesSynthTimeline() const noexcept { return drawAttachment != nullptr && mode == Synth; }
@@ -56,6 +60,7 @@ private:
     void paintReference(juce::Graphics&);
     void paintBeatGrid(juce::Graphics&, juce::Rectangle<float>, double duration);
     void autoDraw();
+    void playDrawn();
     void selectSequenceFrame();
     bool editingSequence() const;
     Bass808Processor::ReferenceView drawingReference() const;
@@ -67,6 +72,8 @@ private:
     void paintMix(juce::Graphics&, juce::Rectangle<float>);
     void paintEffects(juce::Graphics&, juce::Rectangle<float>);
     void paintMaster(juce::Graphics&, juce::Rectangle<float>);
+    void paintOscillator(juce::Graphics&, juce::Rectangle<float>);
+    void readOscillator();
 
     // sample markers: 0 start, 1 loop, 2 end
     float markerValue(int marker) const;
@@ -91,6 +98,9 @@ private:
     static constexpr double kRate = 32000.0, kSeconds = 1.6, kMixSeconds = 0.6;
     std::vector<float> full, synthLayer, sampleLayer;
     std::vector<float> live;
+    int oscillator = 0;
+    juce::String hint;
+    std::vector<float> oscWave, oscPlain, oscHarmonics; // one cycle, the same without its Warp, dB under the strongest
     bool liveActive = false;
 
     int dragging = -1, hovering = -1;

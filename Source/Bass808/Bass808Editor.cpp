@@ -1,9 +1,12 @@
 #include "Bass808Editor.h"
 
+#include "Bass808/BassAdvancedParams.h"
 #include "Bass808/BassExport.h"
 #include "Bass808/BassSettingsIO.h"
 #include "BassPresetBrowser.h"
 
+#include <utility>
+#include <algorithm>
 #include "UI/SketchTheme.h"
 
 namespace bbg
@@ -21,13 +24,188 @@ bool isAudioFile(const juce::String& path)
     return juce::File(path).hasFileExtension("wav;aif;aiff;flac;mp3;ogg");
 }
 
-// The Advanced engine's controls (Bass Architecture 2.0): its own sub-tabs over the page area; ENGINE switches a sound
-// between Classic and Advanced (every Advanced knob is silent while it is Classic).
-class AdvancedPanel final : public juce::Component
+int valueOf(juce::AudioProcessorValueTreeState& state, const juce::String& id)
+{
+    const auto* raw = state.getRawParameterValue(id);
+    return raw != nullptr ? juce::roundToInt(raw->load()) : 0;
+}
+
+// OSC A's two sources besides its own waves: the SYNTH tab's whole sound, or only its drawn wave.
+class SourceButtons final : public juce::Component
 {
 public:
-    explicit AdvancedPanel(juce::AudioProcessorValueTreeState& state)
+    explicit SourceButtons(juce::AudioProcessorValueTreeState& state)
+        : synthOn(state, "advSynthA", synth), drawOn(state, "advDrawA", draw)
     {
+        synth.setTooltip("OSC A plays the whole sound of the SYNTH tab");
+        draw.setTooltip("OSC A plays only the drawn wave, with its own unison");
+        for (auto* button : { &synth, &draw })
+        {
+            button->setClickingTogglesState(true);
+            addAndMakeVisible(button);
+        }
+    }
+    void resized() override
+    {
+        const auto column = getLocalBounds().withSizeKeepingCentre(getWidth() - 10, 60);
+        synth.setBounds(column.withHeight(26));
+        draw.setBounds(column.withTrimmedTop(34));
+    }
+
+private:
+    juce::TextButton synth { "SYNTH" }, draw { "DRAW A" };
+    juce::AudioProcessorValueTreeState::ButtonAttachment synthOn, drawOn;
+};
+
+// Where an LFO goes, on its own page: a target and how deep, kept in the first matrix slot that has the LFO as its
+// source. Two of the page's cells: To (row 0) and Depth (row 1).
+class LfoRoute final : public juce::Component, private juce::Timer
+{
+public:
+    LfoRoute(juce::AudioProcessorValueTreeState& s, int lfo) : state(s), source(BassSettings::ModLfo1 + lfo)
+    {
+        for (auto* l : { &toText, &depthText, &value })
+        {
+            l->setJustificationType(juce::Justification::centred);
+            l->setFont(juce::FontOptions(l == &value ? 11.5f : 12.5f));
+            addAndMakeVisible(l);
+        }
+        toText.setText("To", juce::dontSendNotification);
+        depthText.setText("Depth", juce::dontSendNotification);
+        value.setColour(juce::Label::textColourId, b808::colour::tealBright);
+        if (auto* choice = dynamic_cast<juce::AudioParameterChoice*>(state.getParameter("advMod1Dst")))
+            to.addItemList(choice->choices, 1);
+        to.setName("LFO target");
+        to.onChange = [this] { choose(to.getSelectedId() - 1); };
+        depth.setPopupTitle("Depth");
+        depth.setRange(-1.0, 1.0, 0.001);
+        depth.setDoubleClickReturnValue(true, 0.0);
+        depth.onDragStart = [this] { gesture(true); };
+        depth.onDragEnd = [this] { gesture(false); };
+        depth.onValueChange = [this]
+        {
+            if (dragged > 0)
+            {
+                if (auto* p = parameter(dragged, "Amt"))
+                    p->setValueNotifyingHost(p->convertTo0to1(static_cast<float>(depth.getValue())));
+            }
+            else if (slot() > 0)
+                set(slot(), "Amt", static_cast<float>(depth.getValue()));
+            showValue();
+        };
+        addAndMakeVisible(to);
+        addAndMakeVisible(depth);
+        refresh();
+        startTimerHz(8);
+    }
+
+    void resized() override
+    {
+        auto upper = getLocalBounds().removeFromTop(getHeight() / 2);
+        auto lower = getLocalBounds().withTrimmedTop(getHeight() / 2);
+        toText.setBounds(upper.removeFromTop(15));
+        to.setBounds(upper.withSizeKeepingCentre(upper.getWidth() - 4, 26));
+        depthText.setBounds(lower.removeFromTop(15));
+        value.setBounds(lower.removeFromBottom(15));
+        depth.setBounds(lower.withSizeKeepingCentre(54, 54));
+    }
+
+    void choose(int target)
+    {
+        int m = slot();
+        if (target <= 0)
+        {
+            if (m > 0)
+                for (const char* what : { "Src", "Dst", "Amt" })
+                    set(m, what, 0.0f);
+            refresh();
+            return;
+        }
+        const bool fresh = m == 0;
+        for (int i = 1; i <= 8 && m == 0; ++i) // a free slot
+            if (valueOf(state, "advMod" + juce::String(i) + "Src") == 0 || valueOf(state, "advMod" + juce::String(i) + "Dst") == 0)
+                m = i;
+        if (m > 0)
+        {
+            set(m, "Src", static_cast<float>(source));
+            set(m, "Dst", static_cast<float>(target));
+            if (fresh) // heard at once; a pitch about a semitone, not an octave
+                set(m, "Amt", target >= BassSettings::DestPitch && target <= BassSettings::DestOscCPitch ? 0.05f : 0.3f);
+        }
+        refresh();
+    }
+
+private:
+    // the matrix slot (1 - 8) this LFO drives, 0 none
+    int slot() const
+    {
+        for (int m = 1; m <= 8; ++m)
+            if (valueOf(state, "advMod" + juce::String(m) + "Src") == source && valueOf(state, "advMod" + juce::String(m) + "Dst") > 0)
+                return m;
+        return 0;
+    }
+    juce::RangedAudioParameter* parameter(int m, const char* what) const { return state.getParameter("advMod" + juce::String(m) + what); }
+    void set(int m, const char* what, float v)
+    {
+        if (auto* p = parameter(m, what))
+        {
+            p->beginChangeGesture();
+            p->setValueNotifyingHost(p->convertTo0to1(v));
+            p->endChangeGesture();
+        }
+    }
+    void gesture(bool start)
+    {
+        if (start)
+            dragged = slot();
+        if (auto* p = dragged > 0 ? parameter(dragged, "Amt") : nullptr)
+        {
+            if (start)
+                p->beginChangeGesture();
+            else
+                p->endChangeGesture();
+        }
+        if (!start)
+            dragged = 0;
+    }
+    void showValue()
+    {
+        value.setText(slot() > 0 ? juce::String(juce::roundToInt(depth.getValue() * 100.0)) + " %" : juce::String("-"),
+                      juce::dontSendNotification);
+    }
+    void refresh()
+    {
+        const int m = slot();
+        if (!to.isPopupActive())
+            to.setSelectedId(m > 0 ? valueOf(state, "advMod" + juce::String(m) + "Dst") + 1 : 1, juce::dontSendNotification);
+        depth.setEnabled(m > 0);
+        depth.setAlpha(m > 0 ? 1.0f : 0.35f);
+        if (dragged == 0)
+            depth.setValue(m > 0 ? static_cast<double>(state.getRawParameterValue("advMod" + juce::String(m) + "Amt")->load()) : 0.0,
+                           juce::dontSendNotification);
+        showValue();
+    }
+    void timerCallback() override
+    {
+        if (isShowing())
+            refresh();
+    }
+
+    juce::AudioProcessorValueTreeState& state;
+    int source, dragged = 0;
+    juce::Label toText, depthText, value;
+    juce::ComboBox to;
+    RotaryKnobSlider depth;
+};
+
+// The Advanced engine's controls (Bass Architecture 2.0): its own sub-tabs over the page area. A control the user takes
+// while the sound is Classic brings it into Advanced first (Bass808Processor::enterAdvanced), so every knob is heard.
+class AdvancedPanel final : public juce::Component, private juce::AudioProcessorParameter::Listener
+{
+public:
+    explicit AdvancedPanel(Bass808Processor& processor) : bass(processor)
+    {
+        auto& state = bass.apvts;
         const auto osc = [&state](const char* engineGroup, const char* title, const char* p) -> std::unique_ptr<Page>
         {
             // p: the oscillator's id prefix ("advOscA" ...); the ids are BassAdvancedParams' (stable)
@@ -37,9 +215,11 @@ public:
                 keep.push_back(std::make_unique<juce::String>(juce::String(p) + suffix));
                 return keep.back()->toRawUTF8();
             };
+            std::vector<Item> engine { { Item::Combo, "advEngine", "Engine" } };
+            if (juce::String(p) == "advOscA")
+                engine.push_back({ Item::Custom, nullptr, "", {}, [&state] { return std::make_unique<SourceButtons>(state); } });
             return std::make_unique<Page>(state, std::vector<Page::Group> {
-                { engineGroup, 1, { { Item::Combo, "advEngine", "Engine" },
-                                   { Item::Toggle, "advDrawA", "DRAW A" }, { Item::Toggle, "advSampleOn", "SAMPLE" } } },
+                { engineGroup, 2, std::move(engine) },
                 { title, 2, { { Item::Toggle, id("On"), "ON" }, { Item::Combo, id("Wave"), "Wave" }, { Item::Knob, id("Oct"), "Octave" },
                               { Item::Knob, id("Semi"), "Semi" }, { Item::Knob, id("Fine"), "Fine" }, { Item::Knob, id("Level"), "Level" },
                               { Item::Knob, id("Pan"), "Pan" }, { Item::Knob, id("Shape"), "Shape" },
@@ -48,6 +228,7 @@ public:
                               { Item::Toggle, id("RandPhase"), "RANDOM" }, { Item::Combo, id("PmFrom"), "PM From" },
                               { Item::Knob, id("Pm"), "PM" }, { Item::Toggle, id("Audible"), "AUDIBLE" },
                               { Item::Combo, id("Table"), "Wavetable" }, { Item::Knob, id("WtPos"), "WT Pos" } } },
+                { "WARP", 2, { { Item::Combo, id("Warp"), "Type" }, { Item::Knob, id("WarpAmt"), "Amount" } } },
             });
         };
         pages.push_back(osc("ENGINE", "OSC A", "advOscA"));
@@ -57,7 +238,7 @@ public:
             { "SUB", 2, { { Item::Toggle, "advSubOn", "ON" }, { Item::Combo, "advSubWave", "Wave" }, { Item::Knob, "advSubOct", "Octave" },
                           { Item::Knob, "advSubLevel", "Level" }, { Item::Knob, "advSubWarm", "Warm" },
                           { Item::Knob, "advSubH3", "3rd Harm" }, { Item::Knob, "advSubH5", "5th Harm" } } },
-            { "NOISE", 1, { { Item::Knob, "advNoise", "Level" } } },
+            { "EXTRA", 2, { { Item::Knob, "advNoise", "Noise" }, { Item::Toggle, "advSampleOn", "SAMPLE" } } },
             { "FILTER A", 2, { { Item::Combo, "advFltAType", "Type" }, { Item::Knob, "advCutA", "Cutoff" }, { Item::Knob, "advResA", "Resonance" },
                                { Item::Knob, "advKeyA", "Key" }, { Item::Knob, "advEnvA", "Env" }, { Item::Knob, "advDrive", "Drive" } } },
             { "FILTER B", 2, { { Item::Toggle, "advFltBOn", "ON" }, { Item::Combo, "advFltBType", "Type" }, { Item::Knob, "advCutB", "Cutoff" },
@@ -80,10 +261,15 @@ public:
                 { "advLfo4Shape", "advLfo4Rate", "advLfo4Sync", "advLfo4Retrig", "advLfo4Env", "advLfo4Dot", "advLfo4Peak" } };
             static const char* lfoTitles[4] { "LFO 1", "LFO 2", "LFO 3", "LFO 4" };
             for (int l = 0; l < 4; ++l)
+            {
+                if (l == 2) // two to a page: four do not fit the window
+                    pages.push_back(std::make_unique<Page>(state, std::exchange(groups, {})));
                 groups.push_back({ lfoTitles[l], 2, { { Item::Combo, lfoIds[l][0], "Shape" }, { Item::Knob, lfoIds[l][1], "Rate" },
                                                       { Item::Combo, lfoIds[l][2], "Sync" }, { Item::Toggle, lfoIds[l][3], "RETRIG" },
                                                       { Item::Toggle, lfoIds[l][4], "ENV" }, { Item::Toggle, lfoIds[l][5], "DOT" },
-                                                      { Item::Knob, lfoIds[l][6], "Peak" } } });
+                                                      { Item::Knob, lfoIds[l][6], "Peak" },
+                                                      { Item::Tall, nullptr, "", {}, [&state, l] { return std::make_unique<LfoRoute>(state, l); } } } });
+            }
             pages.push_back(std::make_unique<Page>(state, std::move(groups)));
         }
         static const char* modIds[8][3] { { "advMod1Src", "advMod1Dst", "advMod1Amt" }, { "advMod2Src", "advMod2Dst", "advMod2Amt" },
@@ -109,7 +295,7 @@ public:
             { "MIDS", 2, { { Item::Knob, "advWidth", "Width" }, { Item::Knob, "advMonoHz", "Mono Below" }, { Item::Knob, "advMidLevel", "Level" },
                            { Item::Knob, "lowCut", "Low Cut" }, { Item::Knob, "advFxOut", "FX Out" }, { Item::Toggle, "mLimit", "LIMIT" } } },
         }));
-        static const char* names[] { "OSC A", "OSC B", "OSC C", "SUB / FILTER", "ENVELOPES", "LFO", "MOD 1-4", "MOD 5-8", "FX" };
+        static const char* names[] { "OSC A", "OSC B", "OSC C", "SUB / FILTER", "ENVELOPES", "LFO 1-2", "LFO 3-4", "MOD 1-4", "MOD 5-8", "FX" };
         for (size_t i = 0; i < pages.size(); ++i)
         {
             auto button = std::make_unique<juce::TextButton>(names[i]);
@@ -122,13 +308,63 @@ public:
         }
         buttons[0]->setToggleState(true, juce::dontSendNotification);
         show(0);
+        for (const auto& p : advancedParams())
+            if (auto* parameter = state.getParameter(p.id))
+                parameter->addListener(this);
+        refresh();
+    }
+    ~AdvancedPanel() override
+    {
+        for (const auto& p : advancedParams())
+            if (auto* parameter = bass.apvts.getParameter(p.id))
+                parameter->removeListener(this);
     }
 
+    // OSC A as the SYNTH tab has one voice and that tab's own wave: those knobs are greyed out
+    void refresh()
+    {
+        const auto s = bass.currentSettings();
+        const bool synth = s.advSynthA || s.engine != BassSettings::Advanced;
+        for (const char* id : { "advOscAShape", "advOscAUnison", "advOscADetune", "advOscASpread", "advOscAPhase", "advOscARandPhase", "advOscAWtPos" })
+            pages[0]->setItemEnabled(id, !synth);
+        pages[3]->setItemEnabled("advSampleOn", !synth); // the SYNTH sound has its sample already
+        for (const char* id : { "advOscCPmFrom", "advOscCPm" }) // an oscillator takes PM only from a later one: C has none
+            pages[2]->setItemEnabled(id, false);
+    }
+    // what the open page needs before it is heard
+    juce::String hint() const
+    {
+        const auto s = bass.currentSettings();
+        if (current >= 3 && s.engine != BassSettings::Advanced)
+            return "Turn any knob below: the sound moves into Advanced as it is, and the knob works on it.";
+        const auto drives = [&s](int source)
+        {
+            return std::any_of(s.advMod.begin(), s.advMod.end(), [source](const auto& m) { return m.source == source && m.dest > 0; });
+        };
+        if (current == 5 || current == 6)
+        {
+            const int first = current == 5 ? 0 : 2;
+            if (!drives(BassSettings::ModLfo1 + first) && !drives(BassSettings::ModLfo1 + first + 1))
+                return "LFO " + juce::String(first + 1) + " and LFO " + juce::String(first + 2) + " move nothing yet. Pick a target under To.";
+        }
+        if (current == 4 && s.advEnvA == 0.0f && !drives(BassSettings::ModFilterEnv) && !drives(BassSettings::ModModEnv))
+            return "FILTER ENV needs Env on the SUB / FILTER page. MOD ENV needs to be a Source on a MOD page.";
+        return {};
+    }
+
+    void select(int index) { buttons[static_cast<size_t>(juce::jlimit(0, static_cast<int>(buttons.size()) - 1, index))]
+                                 ->setToggleState(true, juce::sendNotificationSync); }
     void show(int index)
     {
         for (size_t i = 0; i < pages.size(); ++i)
             pages[i]->setVisible(static_cast<int>(i) == index);
+        current = index;
+        if (onShow)
+            onShow();
     }
+    // the oscillator whose page is open (its wave is on the screen above), -1 on the other pages
+    int oscillator() const noexcept { return current < 3 ? current : -1; }
+    std::function<void()> onShow;
 
     void resized() override
     {
@@ -140,8 +376,53 @@ public:
     }
 
 private:
+    void parameterValueChanged(int, float) override {}
+    // only a hand on a control makes a gesture: presets, projects and automation do not switch the engine
+    void parameterGestureChanged(int index, bool starting) override
+    {
+        if (busy || !juce::MessageManager::existsAndIsCurrentThread())
+            return;
+        const auto* parameter = dynamic_cast<juce::AudioProcessorParameterWithID*>(bass.getParameters()[index]);
+        if (parameter == nullptr)
+            return;
+        const juce::ScopedValueSetter<bool> guard(busy, true);
+        const auto& id = parameter->paramID;
+        const auto set = [this](const char* name, float v)
+        {
+            if (auto* p = bass.apvts.getParameter(name))
+                p->setValueNotifyingHost(p->convertTo0to1(v));
+        };
+        if (id == "advEngine")
+        {
+            // Advanced chosen by hand: never silence where the Classic sound was
+            if (!starting && valueOf(bass.apvts, "advEngine") == 1)
+                bass.enterAdvanced();
+        }
+        else if (starting)
+        {
+            if (valueOf(bass.apvts, "advEngine") == 0)
+                bass.enterAdvanced();
+        }
+        else if (id == "advOscAWave" || id == "advOscATable")
+        {
+            set("advSynthA", 0.0f); // a wave picked: OSC A plays that one
+            set("advDrawA", 0.0f);
+            if (id == "advOscATable")
+                set("advOscAWave", static_cast<float>(BassSettings::AdvWavetable));
+        }
+        else if ((id == "advDrawA" || id == "advSynthA") && valueOf(bass.apvts, id) == 1) // one or the other
+        {
+            set(id == "advDrawA" ? "advSynthA" : "advDrawA", 0.0f);
+            set("advOscAOn", 1.0f);
+        }
+        refresh();
+    }
+
+    Bass808Processor& bass;
+    bool busy = false;
     std::vector<std::unique_ptr<juce::TextButton>> buttons;
     std::vector<std::unique_ptr<Page>> pages;
+    int current = 0;
 };
 
 } // namespace
@@ -448,7 +729,7 @@ Bass808Editor::Bass808Editor(Bass808Processor& processor)
         // the synth's Level is on MIX (LAYERS): the Envelope's seven knobs need the room here
         { "OSCILLATOR", 2, { { Item::Combo, "wave", "Wave" }, { Item::Knob, "shape", "Shape" },
                              { Item::Combo, "subOct", "Sub Octave" }, { Item::Knob, "sub", "Sub" } } },
-        { "PITCH", 2, { { Item::Knob, "punch", "Punch" }, { Item::Knob, "punchTime", "Punch Time" } } },
+        { "PITCH", 2, { { Item::Knob, "punch", "Pitch Drop" }, { Item::Knob, "punchTime", "Pitch Time" } } },
         { "808 TONE", 2, { { Item::Knob, "drive", "Drive" }, { Item::Knob, "even", "Even" }, { Item::Knob, "saturation", "Saturation" },
                            { Item::Knob, "tone", "Tone" }, { Item::Knob, "toneFall", "Tone Fall" },
                            { Item::Knob, "click", "Click" }, { Item::Knob, "boost", "Boost" } } },
@@ -467,10 +748,11 @@ Bass808Editor::Bass808Editor(Bass808Processor& processor)
     constexpr auto synthLevelLabel = "OSC A";
     pages[2] = std::make_unique<Page>(state, std::vector<Page::Group> {
         { "LAYERS", 2, { { Item::Knob, "synthLevel", synthLevelLabel }, { Item::Knob, "smpLevel", "Sample" }, { Item::Knob, "handoff", "Handoff" },
-                         { Item::Toggle, "smpInvert", "INVERT" } } },
+                         { Item::Toggle, "smpInvert", "INVERT" }, { Item::Knob, "sub", "Sub" }, { Item::Knob, "phantom", "Phantom" } } },
         { "OSC B", 2, { { Item::Knob, "oscBLevel", "Level" }, { Item::Knob, "oscBShape", "Shape" },
                         { Item::Knob, "oscBDecay", "Decay" }, { Item::Knob, "oscBSustain", "Sustain" } } },
-        { "WEIGHT", 2, { { Item::Knob, "sub", "Sub" }, { Item::Knob, "phantom", "Phantom" } } },
+        { "PUNCH / DECAY", 2, { { Item::Knob, "hitDb", "Punch" }, { Item::Knob, "dropDb", "Drop" },
+                                  { Item::Knob, "dropMs", "Drop Time" }, { Item::Knob, "tailSec", "Tail -6 dB" } } },
         { "ENVELOPE", 2, { { Item::Knob, "attack", "Attack" }, { Item::Knob, "swell", "Swell" }, { Item::Knob, "swellTime", "Swell Time" },
                            { Item::Knob, "hold", "Hold" }, { Item::Knob, "decay", "Decay" },
                            { Item::Knob, "sustain", "Sustain" }, { Item::Knob, "release", "Release" } } },
@@ -488,16 +770,28 @@ Bass808Editor::Bass808Editor(Bass808Processor& processor)
     });
     // the master (BassMaster): the bass made ready for a mix, mono sub and stereo above it
     pages[4] = std::make_unique<Page>(state, std::vector<Page::Group> {
-        { "SUB FILTER", 2, { { Item::Combo, "mSub", "Mode" }, { Item::Knob, "mSubHz", "Sub Freq" } } },
-        { "BAND  /  WIDTH", 2, { { Item::Knob, "mFreq", "Freq" }, { Item::Knob, "mWidth", "Width" }, { Item::Knob, "mLowGain", "Low Gain" } } },
+        { "SUB / WIDTH", 2, { { Item::Combo, "mSub", "Mode" }, { Item::Knob, "mSubHz", "Sub Freq" }, { Item::Knob, "mLowGain", "Low Gain" },
+                              { Item::Knob, "mFreq", "Freq" }, { Item::Knob, "mWidth", "Width" }, { Item::Toggle, "mLimit", "LIMIT" } } },
         { "STEREO HARMONICS", 2, { { Item::Combo, "mHarmType", "Type" }, { Item::Knob, "mHarm", "Amount" },
                                    { Item::Knob, "mHarmSide", "Mid / Side" }, { Item::Knob, "mDampen", "Dampen" } } },
-        { "DYNAMICS", 2, { { Item::Knob, "mThresh", "Threshold" }, { Item::Knob, "mDyn", "Amount" },
-                           { Item::Knob, "mRelease", "Release" }, { Item::Toggle, "mLimit", "LIMIT" } } },
+        { "DYNAMICS", 2, { { Item::Knob, "mThresh", "Threshold" }, { Item::Knob, "mRatio", "Ratio" },
+                           { Item::Knob, "mAttack", "Attack" }, { Item::Knob, "mRelease", "Release" },
+                           { Item::Knob, "mDyn", "Auto Dyn" }, { Item::Knob, "mMakeup", "Makeup" }, { Item::Knob, "mMix", "Mix" } } },
+        { "EQ / CLIP", 2, { { Item::Knob, "mWeight", "50 Hz" }, { Item::Knob, "mBody", "220 Hz" },
+                            { Item::Knob, "mPresence", "1 kHz" }, { Item::Knob, "mClip", "Clip In" } } },
     });
     for (auto& page : pages)
         addChildComponent(*page);
-    advancedPanel = std::make_unique<AdvancedPanel>(state);
+    auto advanced = std::make_unique<AdvancedPanel>(bass);
+    advancedOscillator = [panel = advanced.get()] { return panel->oscillator(); };
+    advanced->onShow = [this] { if (advancedPanel->isVisible()) showAdvancedScreen(); };
+    refreshAdvanced = [this, panel = advanced.get()]
+    {
+        panel->refresh();
+        screen.setHint(panel->isVisible() ? panel->hint() : juce::String());
+    };
+    showAdvancedPage = [panel = advanced.get()](int page) { panel->select(page); };
+    advancedPanel = std::move(advanced);
     addChildComponent(*advancedPanel);
 
     sectionStrip = std::make_unique<SectionStrip>(bass);
@@ -536,13 +830,35 @@ void Bass808Editor::selectTab(int index)
         pages[i]->setVisible(static_cast<int>(i) == index);
     if (advancedPanel != nullptr)
         advancedPanel->setVisible(index == 5);
-    // ADVANCED shows the sound on MIX's screen and strip
-    screen.setMode(static_cast<Bass808Screen::Mode>(index == 5 ? static_cast<int>(Bass808Screen::Mix) : index));
+    if (refreshAdvanced)
+        refreshAdvanced();
+    if (index == 5)
+        showAdvancedScreen();
+    else
+        screen.setMode(static_cast<Bass808Screen::Mode>(index));
     if (sectionStrip != nullptr)
     {
         sectionStrip->setSection(index == 5 ? 2 : index);
         sectionStrip->setVisible(index != 5); // the panel's sub-tabs sit there
     }
+}
+
+// ADVANCED: the open oscillator's own wave, on the other pages the whole sound (MIX's screen)
+void Bass808Editor::showAdvancedScreen()
+{
+    if (refreshAdvanced)
+        refreshAdvanced();
+    const int oscillator = advancedOscillator ? advancedOscillator() : -1;
+    if (oscillator >= 0)
+        screen.setOscillator(oscillator);
+    screen.setMode(oscillator >= 0 ? Bass808Screen::Oscillator : Bass808Screen::Mix);
+}
+
+void Bass808Editor::showAdvanced(int page)
+{
+    showTab(5);
+    if (showAdvancedPage)
+        showAdvancedPage(page);
 }
 
 void Bass808Editor::updatePresetName()
@@ -705,6 +1021,8 @@ void Bass808Editor::timerCallback()
         sectionStrip->clearSelections();
     }
     sectionStrip->sync();
+    if (refreshAdvanced)
+        refreshAdvanced();
     if (messageTicks > 0 && --messageTicks == 0)
         repaint();
 }

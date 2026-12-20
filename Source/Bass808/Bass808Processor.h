@@ -39,6 +39,8 @@ public:
     double getTailLengthSeconds() const override { return 1.0; }
 
     static const std::vector<BassPreset>& programs();
+    // The same list without the plugin's level table (BassPluginLevels.inc): what the levels lab measures from.
+    static std::vector<BassPreset> buildPrograms(bool pluginLevels);
     int getNumPrograms() override { return static_cast<int>(programs().size()); }
     int getCurrentProgram() override { return currentPreset; }
     void setCurrentProgram(int index) override { applyPreset(index); }
@@ -58,6 +60,11 @@ public:
     // A user preset file (BassSettingsIO.h): its settings, and its sample when it has one.
     void applyUserPreset(const BassPresetFile& preset);
     void newDrawPreset();
+    // ADVANCED was touched while the sound plays on Classic: go on in Advanced. With none of its sources on, OSC A
+    // takes the Classic sound over unchanged; an Advanced patch that was set to Classic comes back as it was.
+    void enterAdvanced();
+    // OSC A plays the SYNTH tab (Auto Draw into an Advanced sound)
+    void playSynthInOscA();
     std::shared_ptr<const BassDrawWave> getDrawWave() const;
     void setDrawWave(std::shared_ptr<const BassDrawWave>);
 

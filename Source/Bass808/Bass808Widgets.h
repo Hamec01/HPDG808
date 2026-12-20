@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -71,6 +72,13 @@ public:
     juce::Font getTextButtonFont(juce::TextButton&, int) override { return juce::Font(juce::FontOptions(12.0f, juce::Font::bold)); }
     juce::Font getComboBoxFont(juce::ComboBox&) override { return juce::Font(juce::FontOptions(13.0f)); }
     juce::Font getPopupMenuFont() override { return juce::Font(juce::FontOptions(14.0f)); }
+
+    // the whole box up to the arrow (JUCE keeps 30 px free: "Advanced" was cut short)
+    void positionComboBoxText(juce::ComboBox& box, juce::Label& text) override
+    {
+        text.setBounds(3, 1, box.getWidth() - 22, box.getHeight() - 2);
+        text.setFont(getComboBoxFont(box));
+    }
 
     void drawComboBox(juce::Graphics& g, int width, int height, bool, int, int, int, int, juce::ComboBox& box) override
     {
@@ -172,10 +180,11 @@ class Page final : public juce::Component
 public:
     struct Item
     {
-        enum Kind { Knob, Combo, Toggle, Action } kind;
+        enum Kind { Knob, Combo, Toggle, Action, Custom, Tall } kind;
         const char* id;   // parameter id (Action: unused)
         const char* text;
         std::function<void()> action = {};
+        std::function<std::unique_ptr<juce::Component>()> make = {}; // Custom; Tall: a whole column
     };
     struct Group
     {
@@ -211,9 +220,27 @@ public:
                         component = std::move(button);
                         break;
                     }
+                    case Item::Custom:
+                    case Item::Tall: component = item.make(); break;
                 }
                 addAndMakeVisible(*component);
                 components.push_back(std::move(component));
+            }
+    }
+
+    // a control that does nothing now is greyed out
+    void setItemEnabled(const juce::String& id, bool shouldBeEnabled)
+    {
+        size_t index = 0;
+        for (const auto& group : groups)
+            for (const auto& item : group.items)
+            {
+                auto& component = *components[index++];
+                if (item.id != nullptr && id == item.id && component.isEnabled() != shouldBeEnabled)
+                {
+                    component.setEnabled(shouldBeEnabled);
+                    component.setAlpha(shouldBeEnabled ? 1.0f : 0.35f);
+                }
             }
     }
 
@@ -239,8 +266,9 @@ public:
         for (const auto& group : groups)
         {
             const int count = static_cast<int>(group.items.size());
-            const int perRow = (count + group.rows - 1) / group.rows;
-            const int width = perRow * kCell + 16;
+            const int tall = static_cast<int>(std::count_if(group.items.begin(), group.items.end(), [](const Item& i) { return i.kind == Item::Tall; }));
+            const int perRow = (count - tall + group.rows - 1) / group.rows;
+            const int width = (perRow + tall) * kCell + 16;
             panels.push_back({ group.title, juce::Rectangle<float>(static_cast<float>(x), 0.0f, static_cast<float>(width),
                                                                    static_cast<float>(kTitle + group.rows * kRow + 8)) });
             for (int i = 0; i < count; ++i, ++index)
@@ -248,6 +276,11 @@ public:
                 const auto& item = group.items[static_cast<size_t>(i)];
                 const juce::Rectangle<int> cell(x + 8 + (i % perRow) * kCell, kTitle + (i / perRow) * kRow, kCell, kRow);
                 auto& component = *components[index];
+                if (item.kind == Item::Tall) // after the others
+                {
+                    component.setBounds(x + 8 + (perRow + i - (count - tall)) * kCell, kTitle, kCell, group.rows * kRow);
+                    continue;
+                }
                 if (item.kind == Item::Toggle || item.kind == Item::Action)
                     component.setBounds(cell.withSizeKeepingCentre(kCell - 10, 26));
                 else

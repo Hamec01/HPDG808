@@ -65,7 +65,7 @@ constexpr const char* kSync = "Free,1/1,1/2,1/4,1/8,1/16,1/4T,1/8T,1/16T";
 constexpr const char* kLfoShapes = "Sine,Triangle,Saw Up,Saw Down,Square,S&H,Smooth Random";
 constexpr const char* kSources = "None,LFO 1,LFO 2,LFO 3,LFO 4,Filter Env,Mod Env,Amp Env,Velocity,Note";
 constexpr const char* kDests = "None,Pitch,OSC A Pitch,OSC B Pitch,OSC C Pitch,OSC A Level,OSC B Level,OSC C Level,"
-                               "OSC A Shape,OSC B Shape,OSC C Shape,OSC A PM,OSC B PM,OSC C PM,Cutoff A,Resonance A,"
+                               "OSC A Shape,OSC B Shape,OSC C Shape,OSC A PM/Warp,OSC B PM/Warp,OSC C PM/Warp,Cutoff A,Resonance A,"
                                "Cutoff B,Drive,Detune,Noise,Sub,Width,Amp,OSC A WT Pos,OSC B WT Pos,OSC C WT Pos,"
                                "LFO 1 Depth,LFO 2 Depth,LFO 3 Depth,LFO 4 Depth";
 
@@ -212,6 +212,19 @@ std::vector<AdvancedParam> makeParams()
     list.push_back(bo("advSampleOn", "Advanced Sample Layer", ADV_B(advSampleOn)));
     // appended last: the parameters before it keep their order (hosts, automation)
     list.push_back(bo("advMbFast", "Multiband Fast Attack", ADV_B(advMultibandFast)));
+    for (int o = 0; o < 3; ++o)
+    {
+        const juce::String x = juce::String::charToString(static_cast<juce::juce_wchar>('A' + o));
+        const juce::String id = "advOsc" + x, name = "OSC " + x + " ";
+        const auto index = static_cast<size_t>(o);
+        list.push_back(ch(id + "Warp", name + "Warp", "Off,FM,Sync,Fold,PWM",
+                          [index](const S& s) { return static_cast<float>(s.advOsc[index].warp); },
+                          [index](S& s, float v) { s.advOsc[index].warp = asInt(v); }));
+        list.push_back(fl(id + "WarpAmt", name + "Warp Amount", 0, 1, 0, 0.001f, "",
+                          [index](const S& s) { return s.advOsc[index].warpAmount; },
+                          [index](S& s, float v) { s.advOsc[index].warpAmount = v; }));
+    }
+    list.push_back(bo("advSynthA", "OSC A Synth Tab", ADV_B(advSynthA)));
     return list;
 }
 #undef ADV_F
@@ -240,7 +253,9 @@ void writeAdvancedSettings(juce::ValueTree& tree, const BassSettings& s)
     for (const auto& p : advancedParams())
     {
         // Absent flags retain the old serialized tree as well as the old sound.
-        if ((p.id == "advDrawA" || p.id == "advSampleOn" || p.id == "advMbFast") && p.get(s) < 0.5f)
+        if ((p.id == "advDrawA" || p.id == "advSampleOn" || p.id == "advMbFast" || p.id == "advSynthA") && p.get(s) < 0.5f)
+            continue;
+        if (p.id.contains("Warp") && p.get(s) == 0.0f)
             continue;
         tree.setProperty(juce::Identifier(p.id), p.get(s), nullptr);
     }

@@ -41,6 +41,21 @@ constexpr FloatField kFloats[] {
     { "masterDampenHz", &BassSettings::masterDampenHz }, { "masterThresholdDb", &BassSettings::masterThresholdDb },
     { "masterReleaseMs", &BassSettings::masterReleaseMs }, { "masterDynamics", &BassSettings::masterDynamics },
 };
+struct MixField { const char* id; float BassSettings::*member; float low, high; };
+constexpr MixField kMix[] {
+    { "masterAttackMs", &BassSettings::masterAttackMs, 0.1f, 100.0f },
+    { "masterRatio", &BassSettings::masterRatio, 1.0f, 20.0f },
+    { "masterMakeupDb", &BassSettings::masterMakeupDb, -12.0f, 18.0f },
+    { "masterMix", &BassSettings::masterMix, 0.0f, 100.0f },
+    { "masterWeightDb", &BassSettings::masterWeightDb, -12.0f, 12.0f },
+    { "masterBodyDb", &BassSettings::masterBodyDb, -12.0f, 12.0f },
+    { "masterPresenceDb", &BassSettings::masterPresenceDb, -12.0f, 12.0f },
+    { "masterClipDb", &BassSettings::masterClipDb, 0.0f, 18.0f },
+    { "hitDb", &BassSettings::hitDb, 0.0f, 12.0f },
+    { "dropDb", &BassSettings::dropDb, 0.0f, 24.0f },
+    { "dropMs", &BassSettings::dropMs, 10.0f, 1000.0f },
+    { "tailSeconds", &BassSettings::tailSeconds, 0.1f, 5.0f },
+};
 constexpr IntField kInts[] {
     { "wave", &BassSettings::wave }, { "subOctave", &BassSettings::subOctave }, { "filterType", &BassSettings::filterType },
     { "lfoSync", &BassSettings::lfoSync }, { "satModel", &BassSettings::satModel }, { "mode", &BassSettings::mode },
@@ -140,6 +155,10 @@ juce::ValueTree bassSettingsToTree(const BassSettings& settings)
     for (const auto& f : kBools)
         tree.setProperty(f.id, settings.*(f.member), nullptr);
     // only when on: every sound saved before it existed keeps the same tree (saved factory copies still match)
+    const BassSettings defaults;
+    for (const auto& f : kMix)
+        if (settings.*(f.member) != defaults.*(f.member))
+            tree.setProperty(f.id, settings.*(f.member), nullptr);
     if (settings.lowCutHz > 0.0f)
         tree.setProperty("lowCutHz", settings.lowCutHz, nullptr);
     writeAdvancedSettings(tree, settings); // only an Advanced sound
@@ -161,6 +180,13 @@ BassSettings bassSettingsFromTree(const juce::ValueTree& tree)
     for (const auto& f : kBools)
         if (tree.hasProperty(f.id))
             settings.*(f.member) = static_cast<bool>(tree.getProperty(f.id));
+    for (const auto& f : kMix)
+        if (tree.hasProperty(f.id))
+        {
+            const float value = static_cast<float>(tree.getProperty(f.id));
+            if (std::isfinite(value))
+                settings.*(f.member) = juce::jlimit(f.low, f.high, value);
+        }
     if (tree.hasProperty("lowCutHz"))
         settings.lowCutHz = static_cast<float>(tree.getProperty("lowCutHz"));
     readAdvancedSettings(tree, settings);

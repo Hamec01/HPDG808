@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 
 #include <juce_core/juce_core.h>
 
@@ -75,7 +76,219 @@ double cutoffG(double hz, double sampleRate) noexcept
 double damping(double resonance) noexcept { return 2.0 - 1.94 * juce::jlimit(0.0, 1.0, resonance); }
 
 const std::array<double, 9> kSyncBeats { 0.0, 4.0, 2.0, 1.0, 0.5, 0.25, 2.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0 };
+
+double oscSample(int wave, double t, double dt, double shape) noexcept
+{
+    switch (wave)
+    {
+        case BassSettings::AdvTriangle:
+        {
+            const double tri = 1.0 - 4.0 * std::abs(t - 0.5);
+            if (shape <= 0.001)
+                return tri;
+            return std::sin(0.5 * kPi * tri * (1.0 + 4.0 * shape));
+        }
+        case BassSettings::AdvSaw:
+        {
+            const double a = blepSaw(t, dt);
+            if (shape <= 0.001)
+                return a;
+            const double up = blepSaw(wrap(2.0 * t), juce::jmin(0.5, 2.0 * dt));
+            return (1.0 - 0.5 * shape) * a + 0.5 * shape * up;
+        }
+        case BassSettings::AdvSquare:
+        case BassSettings::AdvPulse:
+        {
+            const double width = wave == BassSettings::AdvSquare ? 0.5 : 0.5 - 0.45 * juce::jlimit(0.0, 1.0, shape);
+            // a pulse = a saw minus a saw shifted by the width (both band-limited), centred
+            const double p = blepSaw(t, dt) - blepSaw(wrap(t + 1.0 - width), dt);
+            return p - (2.0 * width - 1.0);
+        }
+        default:
+        {
+            const double sine = std::sin(kTwoPi * t);
+            if (shape <= 0.001)
+                return sine;
+            return std::sin(0.5 * kPi * sine * (1.0 + 4.0 * shape));
+        }
+    }
+}
+
+// the Classic oscillator at phase t as a plain function (BassVoice::classicOscillator steps its phases itself)
+struct SynthWave
+{
+    const BassSettings& s;
+    const BassDrawWave* drawn;
+    double seconds, second;
+    bool held;
+    double operator()(double t, double dt) const noexcept
+    {
+        if (drawn != nullptr)
+            return held ? drawn->readHeld(t, dt, seconds) : drawn->read(t, dt, seconds);
+        const double shape = juce::jlimit(0.0f, 1.0f, s.shape);
+        switch (s.wave)
+        {
+            case BassSettings::Triangle:
+            {
+                const double w = 0.5 - 0.45 * shape;
+                return t < w ? -1.0 + 2.0 * t / w : 1.0 - 2.0 * (t - w) / (1.0 - w);
+            }
+            case BassSettings::Saw:
+                return shape > 0.001 ? 0.5 * (blepSaw(t, dt) + blepSaw(wrap(t + second + 1.0), dt)) : blepSaw(t, dt);
+            case BassSettings::Square:
+            {
+                const double width = 0.5 - 0.42 * shape;
+                return blepSaw(wrap(t + 1.0 - width), dt) - blepSaw(t, dt) + 2.0 * width - 1.0;
+            }
+            case BassSettings::Reese: return 0.5 * (blepSaw(t, dt) + blepSaw(wrap(t + second + 1.0), dt));
+            default: return std::sin(kTwoPi * t + 2.5 * shape * std::sin(kTwoPi * t));
+        }
+    }
+};
+
+// oscillator `index`'s wave at phase t, before its Warp
+struct Wave
+{
+    const BassSettings& s;
+    int index;
+    const wt::Bank* tables;
+    int table;
+    double wtPos, shape, seconds;
+    double operator()(double t, double dt) const noexcept
+    {
+        const auto& o = s.advOsc[static_cast<size_t>(index)];
+        if (index == 0 && s.advSynthA)
+            return SynthWave { s, s.drawWaveEnabled ? s.drawnWave.get() : nullptr, seconds, 0.0, true }(t, dt);
+        return index == 0 && s.advDrawA && s.drawWaveEnabled && s.drawnWave != nullptr
+            ? s.drawnWave->readHeld(t, dt, seconds)
+            : (o.wave == BassSettings::AdvWavetable && tables != nullptr ? tables->read(table, wtPos, t, dt)
+                                                                       : oscSample(o.wave, t, dt, shape));
+    }
+};
+
+// The Warp: `amount` > 0. folded: the folder's last input (nullptr: no antialiasing, for a drawing). Every mode
+// reaches the plain wave as the amount reaches 0.
+template <class W>
+double warped(const W& wave, int mode, double amount, double t, double dt, double* folded) noexcept
+{
+    switch (mode)
+    {
+        case BassSettings::WarpFm: // its own sine (another oscillator's FM comes in through the phase)
+            return wave(wrap(t + amount * 4.0 / kTwoPi * std::sin(kTwoPi * t)), dt);
+        case BassSettings::WarpSync:
+        {
+            const double ratio = 1.0 + 7.0 * amount;
+            const double edge = juce::jmin(0.25, juce::jmax(0.02, 4.0 * dt));
+            const double near = juce::jmin(1.0, juce::jmin(t, 1.0 - t) / edge);
+            const double window = std::sin(0.5 * kPi * near) * std::sin(0.5 * kPi * near);
+            return wave(wrap(ratio * t), juce::jmin(0.5, ratio * dt)) * (1.0 - juce::jmin(1.0, 20.0 * amount) * (1.0 - window));
+        }
+        case BassSettings::WarpFold:
+        {
+            // some sine under the wave: a square's flat tops alone fold to silence at every second fold
+            const double wet = juce::jmin(1.0, 10.0 * amount), sine = 0.35 * wet;
+            const double x = (1.0 - sine) * wave(t, dt) + sine * std::sin(kTwoPi * t), c = 0.5 * kPi * (1.0 + 7.0 * amount);
+            const double last = folded != nullptr ? *folded : x;
+            if (folded != nullptr)
+                *folded = x;
+            const double y = std::abs(x - last) > 1.0e-5 ? (std::cos(c * last) - std::cos(c * x)) / (c * (x - last))
+                                                        : std::sin(0.5 * c * (x + last));
+            return x + wet * (y - x);
+        }
+        case BassSettings::WarpPwm:
+        {
+            const double width = 0.5 - 0.45 * amount;
+            const double rate = t < width ? 0.5 / width : 0.5 / (1.0 - width);
+            return wave(t < width ? t * rate : 0.5 + (t - width) * rate, juce::jmin(0.5, dt * rate));
+        }
+        default: return wave(t, dt);
+    }
+}
+
+// what the warped cycle's mean is (the plain waves have none): a bass must not push the filters and drives off centre
+double warpMean(const Wave& wave, int mode, double amount, double dt) noexcept
+{
+    if (mode == BassSettings::WarpPwm)
+    {
+        // each half of the wave over the share of the cycle it plays: exact for the narrowest pulse too
+        constexpr int kHalf = 32;
+        double first = 0.0, second = 0.0;
+        dt = juce::jmax(dt, 0.5 / kHalf); // band-limited to the points taken: the corners do not alias into the mean
+        for (int i = 0; i < kHalf; ++i)
+        {
+            first += wave((i + 0.5) / (2 * kHalf), dt);
+            second += wave(0.5 + (i + 0.5) / (2 * kHalf), dt);
+        }
+        const double width = 0.5 - 0.45 * amount;
+        return (width * first + (1.0 - width) * second) / kHalf;
+    }
+    const int points = mode == BassSettings::WarpSync ? 192 : 96;
+    dt = juce::jmax(dt, 1.0 / points);
+    double sum = 0.0;
+    for (int i = 0; i < points; ++i)
+        sum += warped(wave, mode, amount, (i + 0.5) / points, dt, nullptr);
+    return sum / points;
+}
 } // namespace
+
+double bentSynthWave(const BassSettings& s, const BassDrawWave* drawn, const Voice::Layer& layer, double t, double dt,
+                     double seconds, double second, double* folded) noexcept
+{
+    const SynthWave wave { s, drawn, seconds, second, false };
+    t += layer.phase;
+    t -= std::floor(t);
+    return layer.warp != BassSettings::WarpOff && layer.amount > 1.0e-6
+        ? warped(wave, layer.warp, layer.amount, t, dt, folded) - layer.mean : wave(t, dt);
+}
+
+int fmSource(const BassSettings& s, int index) noexcept
+{
+    for (int j = index + 1; j < 3; ++j)
+        if (s.advOsc[static_cast<size_t>(j)].on)
+            return j;
+    return -1;
+}
+
+void oscillatorCycle(const BassSettings& s, int index, double hz, double seconds, bool withWarp, float* out, int count)
+{
+    constexpr double rate = 48000.0;
+    const auto* tables = &wt::Bank::get();
+    const auto ratio = [&s](int i)
+    {
+        const auto& o = s.advOsc[static_cast<size_t>(i)];
+        return std::exp2(o.octave + (o.semitones + o.fine * 0.01) / 12.0);
+    };
+    const auto waveOf = [&](int i)
+    {
+        const auto& o = s.advOsc[static_cast<size_t>(i)];
+        return Wave { s, i, tables, juce::jlimit(0, wt::Bank::count() - 1, o.table), o.wtPos, o.shape, seconds };
+    };
+    // the modulators as the voice runs them: C first, then B, then A (each at its own pitch, from phase 0)
+    std::function<double(int, double)> read = [&](int i, double t) -> double
+    {
+        const auto& o = s.advOsc[static_cast<size_t>(i)];
+        const bool warp = i != index || withWarp;
+        const auto from = [&](int j) { return read(j, t * ratio(j) / ratio(i)); };
+        double phase = t;
+        if (o.pmFrom > i && o.pmFrom < 3 && o.pmAmount > 0.0f && s.advOsc[static_cast<size_t>(o.pmFrom)].on)
+            phase += o.pmAmount * 4.0 / kTwoPi * from(o.pmFrom);
+        const double dt = juce::jmin(0.5, hz * ratio(i) / rate);
+        const double amount = warp ? static_cast<double>(o.warpAmount) : 0.0;
+        if (o.warp == BassSettings::WarpOff || amount <= 0.0)
+            return waveOf(i)(wrap(phase), dt);
+        if (const int source = o.warp == BassSettings::WarpFm ? fmSource(s, i) : -1; source >= 0)
+            return waveOf(i)(wrap(phase + amount * 4.0 / kTwoPi * from(source)), dt);
+        return warped(waveOf(i), o.warp, amount, wrap(phase), dt, nullptr);
+    };
+    double mean = 0.0;
+    for (int i = 0; i < count; ++i)
+    {
+        out[i] = static_cast<float>(read(index, (i + 0.5) / count));
+        mean += out[i] / count;
+    }
+    for (int i = 0; i < count; ++i)
+        out[i] -= static_cast<float>(mean);
+}
 
 // ------------------------------------------------------------------------------------------ envelope
 void Env::set(const BassSettings::AdvEnv& e, double sampleRate) noexcept
@@ -184,6 +397,8 @@ void Voice::setSettings(const BassSettings& settings) noexcept
     s = settings;
     // the envelopes' times follow the knobs at once; their stage and level stay
     amp.set(s.advAmpEnv, sampleRate);
+    if (s.synthInA() && s.advAmpEnv.attackMs < 0.101f)
+        amp.attackStep = 1.0; // the Classic sound has its own attack: at the knob's lowest this one is none
     filterEnv.set(s.advFilterEnv, sampleRate);
     modEnv.set(s.advModEnv, sampleRate);
 }
@@ -217,6 +432,7 @@ void Voice::start(float newVelocity, int newNote, double newTempo) noexcept
     subPhase = 0.0; // a zero crossing of the sine: the sub starts without a click
     elapsedSamples = 0;
     lastLayerGain = 0.0;
+    lastOut.fill(0.0);
     amp.level = 0.0;
     amp.start();
     filterEnv.level = modEnv.level = 0.0;
@@ -232,6 +448,10 @@ void Voice::start(float newVelocity, int newNote, double newTempo) noexcept
         channel.fill(0.0);
     for (auto& channel : svfB)
         channel.fill(0.0);
+    for (auto& o : osc)
+        o.folded.fill(0.0);
+    for (auto& o : ctl.osc)
+        o.meanFor = -1.0;
     ctl.started = false;
     controlLeft = 0;
 }
@@ -241,43 +461,6 @@ void Voice::release() noexcept
     // the amp's release is the voice's fade (BassVoice); these follow it
     filterEnv.release();
     modEnv.release();
-}
-
-double Voice::oscSample(int wave, double t, double dt, double shape) const noexcept
-{
-    switch (wave)
-    {
-        case BassSettings::AdvTriangle:
-        {
-            const double tri = 1.0 - 4.0 * std::abs(t - 0.5);
-            if (shape <= 0.001)
-                return tri;
-            return std::sin(0.5 * kPi * tri * (1.0 + 4.0 * shape));
-        }
-        case BassSettings::AdvSaw:
-        {
-            const double a = blepSaw(t, dt);
-            if (shape <= 0.001)
-                return a;
-            const double up = blepSaw(wrap(2.0 * t), juce::jmin(0.5, 2.0 * dt));
-            return (1.0 - 0.5 * shape) * a + 0.5 * shape * up;
-        }
-        case BassSettings::AdvSquare:
-        case BassSettings::AdvPulse:
-        {
-            const double width = wave == BassSettings::AdvSquare ? 0.5 : 0.5 - 0.45 * juce::jlimit(0.0, 1.0, shape);
-            // a pulse = a saw minus a saw shifted by the width (both band-limited), centred
-            const double p = blepSaw(t, dt) - blepSaw(wrap(t + 1.0 - width), dt);
-            return p - (2.0 * width - 1.0);
-        }
-        default:
-        {
-            const double sine = std::sin(kTwoPi * t);
-            if (shape <= 0.001)
-                return sine;
-            return std::sin(0.5 * kPi * sine * (1.0 + 4.0 * shape));
-        }
-    }
 }
 
 void Voice::updateControl(double hz) noexcept
@@ -321,8 +504,9 @@ void Voice::updateControl(double hz) noexcept
             continue;
         const double semis = o.octave * 12.0 + o.semitones + o.fine * 0.01 + pitchAll
                            + mod[static_cast<size_t>(BassSettings::DestOscAPitch + i)] * 24.0;
-        const double f = hz * std::exp2(semis / 12.0) / sampleRate;
-        c.voices = juce::jlimit(1, kMaxUnison, o.unison);
+        c.pitch = std::exp2(semis / 12.0);
+        const double f = hz * c.pitch / sampleRate;
+        c.voices = i == 0 && s.synthInA() ? 1 : juce::jlimit(1, kMaxUnison, o.unison);
         const double detune = juce::jlimit(0.0, 1.0, o.detune + mod[BassSettings::DestDetune]) * 50.0;
         const double norm = 1.0 / std::sqrt(static_cast<double>(c.voices));
         for (int v = 0; v < c.voices; ++v)
@@ -340,6 +524,34 @@ void Voice::updateControl(double hz) noexcept
         c.level.target = o.audible ? dbToGain(o.levelDb + mod[static_cast<size_t>(BassSettings::DestOscALevel + i)] * 24.0) : 0.0;
         c.table = juce::jlimit(0, wt::Bank::count() - 1, o.table);
         c.wtPos.target = juce::jlimit(0.0, 1.0, static_cast<double>(o.wtPos) + mod[static_cast<size_t>(BassSettings::DestOscAWt + i)]);
+        c.warp = o.warp;
+        if (c.warp != BassSettings::WarpOff)
+        {
+            c.warpAmount.target = juce::jlimit(0.0, 1.0, o.warpAmount + mod[static_cast<size_t>(BassSettings::DestOscAPm + i)]);
+            c.fmFrom = c.warp == BassSettings::WarpFm ? fmSource(s, i) : -1;
+            if (c.fmFrom >= 0 || c.warpAmount.target <= 0.0)
+                c.warpMean.target = 0.0;
+            else
+            {
+                // measured again when its controls have moved, at most every 4th block (a drawn sequence moves by
+                // itself: every 32nd)
+                const bool sequence = i == 0 && (s.advDrawA || (s.advSynthA && s.drawWaveEnabled)) && s.drawnWave != nullptr && !s.drawnWave->frames().empty();
+                const double at = c.warpAmount.target + 2.0 * c.shape + 4.0 * c.wtPos.target
+                                + (sequence ? 8.0 * static_cast<double>(elapsedSamples / (32 * kControl)) : 0.0);
+                if (c.meanFor < 0.0 || (std::abs(at - c.meanFor) > 0.001 && elapsedSamples % (4 * kControl) == 0))
+                {
+                    c.warpMean.target = warpMean({ s, i, tables, c.table, c.wtPos.target, c.shape,
+                                                   static_cast<double>(elapsedSamples) / sampleRate }, c.warp, c.warpAmount.target, c.dt[0]);
+                    c.meanFor = at;
+                }
+            }
+            for (auto* r : { &c.warpAmount, &c.warpMean })
+            {
+                if (!ctl.started)
+                    r->now = r->target;
+                r->step = (r->target - r->now) / kControl;
+            }
+        }
     }
     ctl.noise.target = (s.advNoiseDb > -59.5f || mod[BassSettings::DestNoise] > 0.0)
         ? dbToGain(s.advNoiseDb + mod[BassSettings::DestNoise] * 24.0) : 0.0;
@@ -375,7 +587,31 @@ void Voice::updateControl(double hz) noexcept
         r->step = (r->target - r->now) / kControl;
 }
 
-void Voice::tick(double hz, double gain, float& subOut, float& left, float& right) noexcept
+Voice::Layer Voice::synthLayer(double hz) noexcept
+{
+    if (controlLeft <= 0)
+    {
+        updateControl(hz);
+        controlLeft = kControl;
+    }
+    const auto& c = ctl.osc[0];
+    const auto& o = s.advOsc[0];
+    Layer layer;
+    layer.pitch = c.pitch;
+    if (c.pm != 0.0)
+        layer.phase = c.pm * lastOut[static_cast<size_t>(o.pmFrom)];
+    if (c.warp != BassSettings::WarpOff && c.fmFrom >= 0)
+        layer.phase += c.warpAmount.now * 4.0 / kTwoPi * lastOut[static_cast<size_t>(c.fmFrom)];
+    else
+    {
+        layer.warp = c.warp;
+        layer.amount = c.warpAmount.now;
+        layer.mean = c.warpMean.now;
+    }
+    return layer;
+}
+
+void Voice::tick(double hz, double gain, float& subOut, float& left, float& right, const double* synth) noexcept
 {
     if (controlLeft <= 0)
     {
@@ -399,17 +635,31 @@ void Voice::tick(double hz, double gain, float& subOut, float& left, float& righ
             continue;
         const auto& o = s.advOsc[static_cast<size_t>(i)];
         auto& state = osc[static_cast<size_t>(i)];
-        const double pm = c.pm != 0.0 ? c.pm * outNow[static_cast<size_t>(o.pmFrom)] : 0.0;
+        double pm = c.pm != 0.0 ? c.pm * outNow[static_cast<size_t>(o.pmFrom)] : 0.0;
+        const Wave wave { s, i, tables, c.table, c.wtPos.now, c.shape, static_cast<double>(elapsedSamples) / sampleRate };
+        if (c.warp != BassSettings::WarpOff)
+        {
+            auto& control = ctl.osc[static_cast<size_t>(i)];
+            control.warpAmount.now += control.warpAmount.step;
+            control.warpMean.now += control.warpMean.step;
+            if (c.fmFrom >= 0)
+                pm += c.warpAmount.now * 4.0 / kTwoPi * outNow[static_cast<size_t>(c.fmFrom)];
+        }
+        const bool warping = c.warp != BassSettings::WarpOff && c.fmFrom < 0 && c.warpAmount.now > 1.0e-6;
         double mono = 0.0, l = 0.0, r = 0.0;
-        for (int v = 0; v < c.voices; ++v)
+        if (i == 0 && synth != nullptr) // already warped and at its pitch (synthLayer)
+        {
+            mono = *synth;
+            l = mono * c.panL[0];
+            r = mono * c.panR[0];
+        }
+        else for (int v = 0; v < c.voices; ++v)
         {
             auto& ph = state.phase[static_cast<size_t>(v)];
             const double dt = c.dt[static_cast<size_t>(v)];
             const double t = pm != 0.0 ? wrap(ph + pm) : ph;
-            const double x = i == 0 && s.advDrawA && s.drawWaveEnabled && s.drawnWave != nullptr
-                ? s.drawnWave->readHeld(t, dt, static_cast<double>(elapsedSamples) / sampleRate)
-                : (o.wave == BassSettings::AdvWavetable && tables != nullptr ? tables->read(c.table, c.wtPos.now, t, dt)
-                                                                           : oscSample(o.wave, t, dt, c.shape));
+            const double x = warping ? warped(wave, c.warp, c.warpAmount.now, t, dt, &state.folded[static_cast<size_t>(v)]) - c.warpMean.now
+                                     : wave(t, dt);
             ph += dt;
             if (ph >= 1.0)
                 ph -= 1.0;
@@ -421,6 +671,7 @@ void Voice::tick(double hz, double gain, float& subOut, float& left, float& righ
         midL += l * c.level.now;
         midR += r * c.level.now;
     }
+    lastOut = outNow;
     if (ctl.noise.now > 1.0e-6)
     {
         const auto white = [this]
@@ -508,7 +759,7 @@ void MidFx::reset() noexcept
     chorusPhase = 0.0;
 }
 
-void MidFx::process(float* left, float* right, int n, const BassSettings& s) noexcept
+void MidFx::process(float* left, float* right, int n, const BassSettings& s, bool withLowCut) noexcept
 {
     if (s.advFxDriveModel > 0)
     {
@@ -561,7 +812,7 @@ void MidFx::process(float* left, float* right, int n, const BassSettings& s) noe
                 data[c][i] = static_cast<float>((1.0 - mix) * x + mix * y);
             }
     }
-    if (s.lowCutHz > 0.5f)
+    if (withLowCut && s.lowCutHz > 0.5f)
     {
         // 24 dB / octave (two Butterworth stages), as Classic's Low Cut
         const double g = cutoffG(s.lowCutHz, sampleRate), k = std::sqrt(2.0);

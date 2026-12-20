@@ -12,24 +12,27 @@ namespace bbg
 //
 //   SUB FILTER   what lies under the note's weight: Cut (24 dB / octave high-pass) or Boost (a 12 dB high-pass
 //                with a +6 dB bump at its frequency: the rumble goes, the sub gets heavier)
-//   DYNAMICS     Amount < 0 compresses what is over the threshold (even notes), > 0 pushes down what is
-//                under it (shorter, tighter tails)
+//   EQ           50, 220 and 1000 Hz peaks
+//   DYNAMICS     Ratio > 1 uses manual compression. Auto uses the bipolar control
+//                (negative compresses, positive expands). Mix blends dry and wet after makeup.
 //   BAND         everything under FREQ stays in the middle, its level set by GAIN; WIDTH spreads only what
 //                is above FREQ (side = that band delayed and diffused; left + right is the mono sound again)
 //   HARMONICS    harmonics made from the band under FREQ (2nd / 3rd, even / odd, crunchy), sent to the
 //                middle (heard on small speakers) or the sides (a wide bass with a mono sub)
-//   LIMIT        a soft ceiling at -0.2 dBFS
+//   CLIP / LIMIT input gain into a hard clip, then the optional soft ceiling at -0.2 dBFS
 //
 // With every control at its default the output is the input, sample for sample, on both channels.
-// Only the HPDG 808 plugin runs it: HPDG's Sub808 lane stays mono and as it was.
+// Shared by the instrument and HPDG's Sub808 lane.
 class BassMaster
 {
 public:
     void prepare(double sampleRate);
     void reset() noexcept;
     // left / right must not be `mono`.
-    void process(const float* mono, float* left, float* right, int numSamples, const BassSettings&) noexcept;
+    void process(const float* mono, float* left, float* right, int numSamples, const BassSettings&,
+                 const float* extraSide = nullptr) noexcept;
 
+    static bool dynamicsActive(const BassSettings&) noexcept;
     static bool isNeutral(const BassSettings&) noexcept;
     // For the display and the lab: the level change at `hz` of the sub filter and the band's gain (dB),
     // and the dynamics' gain (dB) for a steady level.
@@ -62,6 +65,9 @@ private:
 
     std::array<Svf, 2> subStages {}, lowStages {}, highStages {};
     Svf dampen;
+    std::array<Svf, 3> eq {};
+    std::array<double, 3> eqGain {};
+    double clipDrive = 1.0, clipMix = 0.0, parallel = 1.0;
     // dynamics
     double dynEnvelope = 0.0, dynGain = 1.0;
     BassSettings dynSettings; // the dynamics' settings while they were on: switched off, they fade out as they were

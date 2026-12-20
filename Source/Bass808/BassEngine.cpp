@@ -3,6 +3,7 @@
 #include "BassSettingsIO.h"
 #include "BassFactoryData.h"
 
+#include <utility>
 #include <algorithm>
 #include <limits>
 
@@ -93,23 +94,57 @@ const std::optional<BassPresetFile>& ownerFactoryPatch(int id)
     // Built once while constructing the bank, before processing audio. Voices retain these immutable buffers.
     static const auto bank = []
     {
-        // ids 1-48: Boom Bap (Factory/BoomBap/BBnn); ids 101-199: DarkTrap (Factory/DarkTrap/DTnn, id = 100 + nn);
-        // ids 201-299: Techno (Factory/Techno/TCnn, id = 200 + nn: the Serum-built bank, 2026-12-11)
-        std::array<std::optional<BassPresetFile>, 299> result;
+        // ids 1-48: Boom Bap (Factory/BoomBap/BBnn); ids 101-199: Trap (Factory/Trap/TRnn, id = 100 + nn: drawn waves,
+        // no samples, 2026-12-20); ids 201-299: Techno (Factory/Techno/TCnn, id = 200 + nn: the Serum-built bank,
+        // 2026-12-11, and drawn waves); ids 301-399: DnB (Factory/DnB/DNnn, id = 300 + nn: drawn waves, 2026-12-20)
+        std::array<std::optional<BassPresetFile>, 399> result;
         for (int id = 1; id <= static_cast<int>(result.size()); ++id)
         {
-            if ((id > 48 && id <= 100) || id == 200)
+            if ((id > 48 && id <= 100) || id == 200 || id == 300)
                 continue;
-            const auto name = juce::String(id <= 48 ? "BB" : id <= 199 ? "DT" : "TC")
-                            + juce::String(id <= 48 ? id : id <= 199 ? id - 100 : id - 200).paddedLeft('0', 2) + "_hpbass";
+            const auto name = juce::String(id <= 48 ? "BB" : id < 200 ? "TR" : id < 300 ? "TC" : "DN")
+                            + juce::String(id <= 48 ? id : id % 100).paddedLeft('0', 2) + "_hpbass";
             int bytes = 0;
             const auto* data = BassFactoryData::getNamedResource(name.toRawUTF8(), bytes);
             if (data != nullptr && bytes > 0) result[static_cast<size_t>(id - 1)] = readBassPresetData(data, static_cast<size_t>(bytes));
         }
         return result;
     }();
-    return bank[static_cast<size_t>(juce::jlimit(1, 299, id) - 1)];
+    return bank[static_cast<size_t>(juce::jlimit(1, 399, id) - 1)];
 }
+
+// Full-chain calibration, not a single envelope for the entire bank. The drive
+// and the wavetable already shape each note differently. G1 at 0.9 velocity:
+// compare the first 100 ms with 750..850 ms. Level on the first second of G1/C2.
+struct DarkContour { const char* name; float dropDb, gainDb; };
+constexpr DarkContour darkContours[] {
+    { "Dark Trap - Long Dark", 9.0f, 3.7f },
+    { "Dark Trap - Long Dark Grit", 20.7f, 9.2f },
+    { "Dark Trap - Long Warm Grit", 20.6f, 12.3f },
+    { "Dark Trap - Dark", 8.7f, 9.7f },
+    { "Dark Trap - Long Dark Clean", 14.0f, 3.5f },
+    { "Dark Trap - Long Dark 2", 17.0f, 8.9f },
+    { "Dark Trap - Long Warm", 11.0f, 8.7f },
+    { "Dark Trap - Warm", 11.6f, 7.4f },
+    { "Dark Trap - Karate Chop", 10.7f, 3.8f },
+    { "Dark Trap - Day Prayer", 12.9f, 6.6f },
+    { "Dark Trap - Night Boom", 6.1f, 4.9f },
+    { "Dark Trap - Spun Knock", 9.2f, 4.6f },
+    { "Dark Trap - Night Boom 2", 11.7f, 6.8f },
+    { "Dark Trap - Spun Sub", 3.0f, 3.3f },
+    { "Dark Trap - Spun Distort", 9.2f, 4.8f },
+    { "Dark Trap - Rust Distort", 11.2f, 4.9f },
+    { "Dark Trap - Rack Distort", 9.5f, 6.4f },
+    { "Dark Trap - Subway Low", 14.3f, 4.9f },
+    { "Dark Trap - Mad High", 12.9f, 6.3f },
+    { "Dark Trap - Subway Low 2", 6.6f, 3.0f },
+    { "Dark Trap - Tag Boom", 4.4f, 4.0f },
+    { "Dark Trap - Dirty Sub", 13.8f, 4.9f },
+    { "Dark Trap - Ringing Stone", 7.9f, 5.0f },
+    { "Dark Trap - Heavy Fusion", 9.7f, 2.8f },
+    { "Dark Trap - Cold Hold", 12.9f, 4.1f },
+    { "Dark Trap - Deep Vault", 13.8f, 4.5f },
+};
 
 template <size_t N>
 std::vector<BassPreset> readPresets(const PresetRow (&rows)[N])
@@ -125,7 +160,7 @@ std::vector<BassPreset> readPresets(const PresetRow (&rows)[N])
         if (row.factoryPatch > 0)
         {
             const auto& patch = ownerFactoryPatch(row.factoryPatch);
-            jassert(patch); // Boom Bap / DarkTrap carry a sample and a Draw Wave; a Techno patch may have neither
+            jassert(patch); // Boom Bap carries a sample and a Draw Wave; a Trap / Techno / DnB patch has no sample
             if (patch)
             {
                 auto content = std::make_shared<BassPresetContent>();
@@ -159,6 +194,61 @@ const std::vector<BassPreset>& bassPresets()
         auto list = readPresets(rows);
         for (auto& preset : readPresets(later))
             list.push_back(preset);
+        // Shared finishing pass, after both the fitted rows and the drawn-wave patches
+        // have been read. HPDG also selects patches by their serialized content.
+        for (auto& preset : list)
+        {
+            if (juce::String(preset.genre) != "Trap") continue;
+            const juce::String name(preset.name);
+            auto& s = preset.settings;
+            if (name.startsWith("Dark Trap - "))
+            {
+                const auto* curve = std::find_if(std::begin(darkContours), std::end(darkContours),
+                    [&](const auto& entry) { return name == entry.name; });
+                if (curve == std::end(darkContours)) continue;
+                s.dropDb = curve->dropDb;
+                s.dropMs = 480.0f;
+                s.tailSeconds = 1.2f;
+                s.gainDb = std::min(6.0f, curve->gainDb);
+                s.masterMakeupDb = curve->gainDb - s.gainDb;
+                if (name == "Dark Trap - Dark")
+                {
+                    s.boostDb = 5.0f;
+                    s.decaySeconds = 1.2f;
+                }
+                s.masterLimit = true;
+            }
+            else if (name == "Memphis Trap - M808 Tight")
+            {
+                s.masterWeightDb = 5.0f;
+                s.masterMakeupDb = 1.5f;
+            }
+            else if (name == "Memphis Trap - Tape Square" || name == "Memphis Trap - Straight Dirt")
+            {
+                s.advSubOn = true;
+                s.advSubOctave = 0;
+                s.advSubLevelDb = -2.0f;
+                s.advOsc[0].levelDb = -10.0f;
+                s.masterWeightDb = 1.0f;
+                s.masterBodyDb = -3.0f;
+                s.masterPresenceDb = -4.0f;
+                s.gainDb = name == "Memphis Trap - Tape Square" ? -3.8f : -4.2f;
+            }
+            else if (name == "Rage Trap - Short Bright" || name == "Rage Trap - Bright Grit Punch")
+            {
+                s.masterWeightDb = 2.5f;
+                s.masterBodyDb = -3.0f;
+                s.masterPresenceDb = -4.0f;
+                s.masterHarmonics = 0.12f;
+            }
+            else continue;
+            if (preset.content)
+            {
+                auto content = std::make_shared<BassPresetContent>(*preset.content);
+                content->settings = bassSettingsToTree(s);
+                preset.content = std::move(content);
+            }
+        }
         return list;
     }();
     return table;
@@ -363,6 +453,14 @@ void BassVoice::noteOn(double frequencyHz, float newVelocity, const BassSettings
     glideRemaining = 0;
     velocity = newVelocity;
 
+    // Per attack, after oscillator drive. Slides and the old voice's choke keep their own curve.
+    contour = 1.0;
+    dropRemaining = settings.dropDb > 0.0f ? std::max(1, static_cast<int>(0.001 * settings.dropMs * sampleRate)) : 0;
+    dropStep = dropRemaining > 0 ? dbToGain(-settings.dropDb / static_cast<double>(dropRemaining)) : 1.0;
+    tailStep = dropRemaining > 0 ? std::exp(-std::log(2.0) / (settings.tailSeconds * sampleRate)) : 1.0;
+    hit = dbToGain(settings.hitDb) - 1.0;
+    hitStep = std::exp(-1.0 / (0.032 * sampleRate));
+
     phase = 0.0; // a zero crossing: no click
     phase2 = 0.25;
     phaseSub = 0.0;
@@ -428,6 +526,8 @@ void BassVoice::noteOn(double frequencyHz, float newVelocity, const BassSettings
     advancedStarted = advancedReleased = false; // the Advanced voice starts at its first sample (it needs the tempo)
     advancedNote = juce::jlimit(0, 127, static_cast<int>(std::lround(69.0 + 12.0 * std::log2(baseHz / 440.0))));
     advancedVelocity = newVelocity;
+    layer = {};
+    layerFolded = 0.0;
     active = true;
 }
 
@@ -531,12 +631,17 @@ double BassVoice::synthSample(double level) noexcept
     const double seconds = static_cast<double>(elapsed) / sampleRate;
     const bool sequence = drawTo.enabled && drawTo.wave != nullptr && drawTo.wave->duration() > 0.0;
     const double ratio = sequence ? drawTo.wave->pitchRatio(seconds) : 1.0;
-    const double dt = noteHz() * std::exp2(punch / 12.0) * ratio / sampleRate;
+    const double dt = noteHz() * layer.pitch * std::exp2(punch / 12.0) * ratio / sampleRate;
+    const bool bent = layer.bends(); // OSC A's Warp / PM on this sound (Advanced only)
     punch *= punchDecay;
     const bool fading = drawFadeRemaining > 0;
     double osc = 0.0;
     if (!drawTo.enabled || (fading && !drawFrom.enabled))
+    {
         osc = classicOscillator(dt);
+        if (bent)
+            osc = adv::bentSynthWave(settings, nullptr, layer, phase, dt, seconds, phase2 - phase, &layerFolded);
+    }
     else
         phase = wrap(phase + dt);
     if (sequence && seconds < drawTo.wave->frames().front().time)
@@ -548,6 +653,8 @@ double BassVoice::synthSample(double level) noexcept
         {
             if (!source.enabled)
                 return osc;
+            if (bent && source.wave != nullptr)
+                return adv::bentSynthWave(settings, source.wave.get(), layer, phase, dt, seconds, 0.0, &layerFolded);
             return source.wave != nullptr ? source.wave->read(phase, dt, seconds) : 0.0;
         };
         const double target = read(drawTo);
@@ -594,7 +701,7 @@ double BassVoice::oscBSample(double level) noexcept
     oscBGain += knobGlide * (oscBGainTarget - oscBGain);
     oscBShape += knobGlide * (juce::jlimit(0.0f, 1.0f, settings.oscBShape) - oscBShape);
     oscBSustain += knobGlide * (juce::jlimit(0.0f, 1.0f, settings.oscBSustain) - oscBSustain);
-    const double dt = noteHz() / sampleRate;
+    const double dt = noteHz() * layer.pitch / sampleRate;
     oscBPhase = wrap(oscBPhase + dt);
     const double theta = 2.0 * kPi * oscBPhase;
     const double twiceCosine = 2.0 * std::cos(theta);
@@ -636,7 +743,7 @@ double BassVoice::sampleSample() noexcept
         return 0.0;
     const double sourceRatio = sample->sampleRate / sampleRate;
     const double root = sample->rootHz > 0.0 ? sample->rootHz : kC2Hz;
-    const double pitch = (settings.sampleFollow ? noteHz() / root : 1.0)
+    const double pitch = (settings.sampleFollow ? noteHz() / root : 1.0) * layer.pitch
                          * std::exp2((settings.sampleTune + settings.sampleFine / 100.0) / 12.0) * sourceRatio;
     double value = 0.0;
     if (!settings.sampleLockTime && std::abs(settings.sampleStretch - 1.0f) < 0.001f)
@@ -727,6 +834,20 @@ double BassVoice::filterSample(double x, double lfo) noexcept
         case BassSettings::BP: return band * k;
         default: return low;
     }
+}
+
+double BassVoice::contourGain() noexcept
+{
+    const double gain = contour * (1.0 + hit);
+    if (dropRemaining > 0)
+    {
+        contour *= dropStep;
+        --dropRemaining;
+    }
+    else
+        contour *= tailStep;
+    hit = hit > 1.0e-9 ? hit * hitStep : 0.0;
+    return gain;
 }
 
 void BassVoice::render(float* out, const float* lfo, int numSamples)
@@ -850,11 +971,11 @@ void BassVoice::render(float* out, const float* lfo, int numSamples)
             y *= fadeGain();
             --recoverRemaining;
         }
-        out[i] += static_cast<float>(y) * velocity;
+        out[i] += static_cast<float>(inOscA ? y : y * contourGain()) * velocity;
     }
 }
 
-void BassVoice::renderAdvanced(float* sub, float* left, float* right, int numSamples, double tempo)
+void BassVoice::renderAdvanced(float* sub, float* left, float* right, int numSamples, double tempo, const float* lfo)
 {
     if (!active)
         return;
@@ -868,6 +989,38 @@ void BassVoice::renderAdvanced(float* sub, float* left, float* right, int numSam
         advanced.start(advancedVelocity, advancedNote, tempo);
         advancedStarted = true;
     }
+    if (settings.synthInA())
+    {
+        // OSC A is the whole Classic voice: render() steps the note (glide, envelope, release, its end) a sample at
+        // a time; its velocity and release are taken over by the gain, which all oscillators share
+        for (int i = 0; i < numSamples && active; ++i)
+        {
+            if (fadeTotal > 0 && !advancedReleased)
+                advanced.release();
+            advancedReleased = fadeTotal > 0;
+            const double fade = fadeGain();
+            layer = advanced.synthLayer(noteHz());
+            const float played = std::exchange(velocity, 1.0f);
+            float x = 0.0f;
+            inOscA = true; // the Punch / Drop contour is every oscillator's: below, once
+            render(&x, lfo + i, 1);
+            inOscA = false;
+            velocity = played;
+            if (!active)
+                break;
+            const double synth = fade > 1.0e-6 ? x / fade : 0.0;
+            float s = 0.0f, l = 0.0f, r = 0.0f;
+            advanced.tick(noteHz(), played * fade, s, l, r, &synth);
+            const float envelope = static_cast<float>(contourGain());
+            sub[i] += s * envelope;
+            left[i] += l * envelope;
+            right[i] += r * envelope;
+            if (advanced.finished())
+                active = false;
+        }
+        return;
+    }
+    layer = {};
     for (int i = 0; i < numSamples && active; ++i)
     {
         if (glideRemaining > 0)
@@ -923,9 +1076,10 @@ void BassVoice::renderAdvanced(float* sub, float* left, float* right, int numSam
                 r += played;
             }
         }
-        sub[i] += s;
-        left[i] += l;
-        right[i] += r;
+        const float envelope = static_cast<float>(contourGain());
+        sub[i] += s * envelope;
+        left[i] += l * envelope;
+        right[i] += r * envelope;
         ++elapsed;
         if (advanced.finished() || elapsed >= maxSamples)
             active = false;
@@ -1157,12 +1311,12 @@ void BassEngine::processBusFilter(float* out, int n) noexcept
     }
 }
 
-void BassEngine::processLowCut(float* out, int n) noexcept
+void BassEngine::processLowCut(float* out, int n, std::array<BassVoice::Svf, 2>& stages) noexcept
 {
     // Off (0 Hz): untouched, so every sound without it renders as before. A preset value, not moved under a note.
     if (settings.lowCutHz <= 0.0f)
     {
-        for (auto& stage : lowCutStages)
+        for (auto& stage : stages)
             stage.clear();
         return;
     }
@@ -1171,10 +1325,10 @@ void BassEngine::processLowCut(float* out, int n) noexcept
     for (int i = 0; i < n; ++i)
     {
         double x = out[i];
-        for (size_t k = 0; k < lowCutStages.size(); ++k)
+        for (size_t k = 0; k < stages.size(); ++k)
         {
             double low = 0.0, band = 0.0, high = 0.0;
-            lowCutStages[k].tick(x, g, ks[k], low, band, high);
+            stages[k].tick(x, g, ks[k], low, band, high);
             x = high;
         }
         out[i] = static_cast<float>(x);
@@ -1185,12 +1339,22 @@ void BassEngine::renderChunk(float* out, int n, float* side)
 {
     const bool wasActive = isActive() || busLastOut > 1.0e-6;
     std::fill(out, out + n, 0.0f);
+    const bool synthInA = settings.synthInA(); // Advanced, its OSC A the Classic sound
+    if (settings.engine != BassSettings::Advanced || synthInA)
+    {
+        const double step = lfoHz() / sampleRate;
+        for (int i = 0; i < n; ++i)
+        {
+            lfoBuffer[static_cast<size_t>(i)] = static_cast<float>(std::sin(2.0 * kPi * lfoPhase));
+            lfoPhase = wrap(lfoPhase + step);
+        }
+    }
     if (settings.engine == BassSettings::Advanced)
     {
         // the voices' sub and mids, the mids' FX (Low Cut among them), then the sum: mono = sub + mid,
         // side = the mids' stereo half
         const bool busy = isActive();
-        if (!busy && !advWasActive)
+        if (!busy && !advWasActive && !synthInA) // (Classic's bus runs on in silence)
         {
             processBusFilter(out, n);
             return;
@@ -1202,8 +1366,8 @@ void BassEngine::renderChunk(float* out, int n, float* side)
         std::fill(advLeft.begin(), advLeft.begin() + n, 0.0f);
         std::fill(advRight.begin(), advRight.begin() + n, 0.0f);
         for (auto& voice : voices)
-            voice.renderAdvanced(advSub.data(), advLeft.data(), advRight.data(), n, tempo);
-        advFx.process(advLeft.data(), advRight.data(), n, settings);
+            voice.renderAdvanced(advSub.data(), advLeft.data(), advRight.data(), n, tempo, lfoBuffer.data());
+        advFx.process(advLeft.data(), advRight.data(), n, settings, !synthInA);
         double tail = 0.0;
         for (int i = 0; i < n; ++i)
         {
@@ -1213,6 +1377,15 @@ void BassEngine::renderChunk(float* out, int n, float* side)
         }
         if (!busy && tail < 1.0e-6)
             advWasActive = false; // the FX tails have died
+        if (synthInA)
+        {
+            // Classic's own bus, in its order: the saturator, then the Low Cut (the side's is the same filter)
+            saturator.process(out, n, saturatorParams(settings));
+            processLowCut(out, n, lowCutStages);
+            for (int i = 0; i < n; ++i)
+                advSub[static_cast<size_t>(i)] = 0.5f * (advLeft[static_cast<size_t>(i)] - advRight[static_cast<size_t>(i)]);
+            processLowCut(advSub.data(), n, lowCutSide);
+        }
         processBusFilter(out, n);
         const double gain = dbToGain(settings.gainDb);
         if (!wasActive)
@@ -1223,21 +1396,16 @@ void BassEngine::renderChunk(float* out, int n, float* side)
             busGain += glide * (gain - busGain);
             out[i] = static_cast<float>(out[i] * busGain);
             if (side != nullptr)
-                side[i] += static_cast<float>(0.5 * (advLeft[static_cast<size_t>(i)] - advRight[static_cast<size_t>(i)]) * busGain);
+                side[i] += synthInA ? static_cast<float>(advSub[static_cast<size_t>(i)] * busGain)
+                    : static_cast<float>(0.5 * (advLeft[static_cast<size_t>(i)] - advRight[static_cast<size_t>(i)]) * busGain);
         }
         return;
-    }
-    const double step = lfoHz() / sampleRate;
-    for (int i = 0; i < n; ++i)
-    {
-        lfoBuffer[static_cast<size_t>(i)] = static_cast<float>(std::sin(2.0 * kPi * lfoPhase));
-        lfoPhase = wrap(lfoPhase + step);
     }
     for (auto& voice : voices)
         voice.render(out, lfoBuffer.data(), n);
 
     saturator.process(out, n, saturatorParams(settings)); // off: the voices pass untouched
-    processLowCut(out, n);
+    processLowCut(out, n, lowCutStages);
     processBusFilter(out, n);
     // the level (the lane's GAIN, DRIVE's make-up) glides in ~10 ms while the bass sounds; silent, it is set
     const double gain = dbToGain(settings.gainDb);

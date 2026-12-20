@@ -14,7 +14,8 @@ add_subdirectory(JUCE)
 include(CTest)
 
 file(GLOB BASS_FACTORY_PATCHES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/BoomBap/*.hpbass"
-                                                 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/DarkTrap/*.hpbass"
+                                                 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/DnB/*.hpbass"
+                                                 "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/Trap/*.hpbass"
                                                  "${CMAKE_CURRENT_SOURCE_DIR}/Source/Bass808/Factory/Techno/*.hpbass")
 juce_add_binary_data(HPDG808_BassFactoryData NAMESPACE BassFactoryData HEADER_NAME BassFactoryData.h SOURCES ${BASS_FACTORY_PATCHES})
 
@@ -90,6 +91,8 @@ if (BUILD_TESTING)
         Tests/Bass808ArticulationLab.cpp
         Tests/Bass808OwnerLab.cpp
         Tests/Bass808WavetableLab.cpp
+        Tests/Bass808WarpLab.cpp
+        Tests/Bass808AdvancedSwitchLab.cpp
     )
     target_include_directories(HPDG_Bass808Snapshot PRIVATE Source)
     target_link_libraries(HPDG_Bass808Snapshot
@@ -108,13 +111,17 @@ if (BUILD_TESTING)
         --osc-b "${CMAKE_BINARY_DIR}/checks/osc-b")
     add_test(NAME HPDG808_Memphis COMMAND HPDG_Bass808Snapshot --memphis-check)
     add_test(NAME HPDG808_Trio COMMAND HPDG_Bass808Snapshot --trio-check)
+    add_test(NAME HPDG808_MixControls COMMAND HPDG_Bass808Snapshot --mix-check)
+    add_test(NAME HPDG808_PluginLevels COMMAND HPDG_Bass808Snapshot --plugin-levels-check)
     add_test(NAME HPDG808_Wavetable COMMAND HPDG_Bass808Snapshot --wavetable-check)
+    add_test(NAME HPDG808_Warp COMMAND HPDG_Bass808Snapshot --warp-check "${CMAKE_BINARY_DIR}/checks/warp")
+    add_test(NAME HPDG808_AdvancedSwitch COMMAND HPDG_Bass808Snapshot --advanced-switch-check "${CMAKE_BINARY_DIR}/checks/advanced")
     add_test(NAME HPDG808_OwnerEngine COMMAND HPDG_Bass808Snapshot --owner-engine-check)
     add_test(NAME HPDG808_OwnerFactory COMMAND HPDG_Bass808Snapshot --owner-factory-check)
     # Bass Architecture 2.0: the Classic sound of every preset stays bit-identical (Tests/golden/classic_v1.tsv)
     add_test(NAME HPDG808_ClassicGolden COMMAND HPDG_Bass808Snapshot
         --golden-check "${CMAKE_SOURCE_DIR}/Tests/golden/classic_v1.tsv")
     set_tests_properties(HPDG808_Memphis HPDG808_PresetBrowser HPDG808_DrawWave HPDG808_SynthTimeline
-        HPDG808_AutoGrid HPDG808_OscB HPDG808_ClassicGolden PROPERTIES TIMEOUT 240)
+        HPDG808_AutoGrid HPDG808_OscB HPDG808_PluginLevels HPDG808_ClassicGolden PROPERTIES TIMEOUT 240)
 endif()
 

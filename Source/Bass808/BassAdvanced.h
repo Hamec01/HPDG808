@@ -14,7 +14,8 @@ namespace bbg::adv
 //
 //   OSC A / B / C   Sine, Triangle, Saw, Square, Pulse (PolyBLEP); octave, semitones, fine, level, pan; unison
 //                   1-7 voices (detune, stereo spread, 1 / sqrt(n) level); phase / random phase; PM from a
-//                   higher-index oscillator (which may be silent: modulation only); Shape = width / octave saw / fold
+//                   higher-index oscillator (which may be silent: modulation only); Shape = width / octave saw / fold;
+//                   WARP on any wave: FM, Sync, Fold or PWM with one Amount
 //   SUB             mono sine / triangle, -2 .. 0 octaves, its own warmth; never filtered, widened or FX'd
 //   NOISE           stereo white into the mids' filter
 //   -> DRIVE (tanh, peak kept) -> FILTER A (LP12 / LP24 / HP12 / BP, key, env) -> FILTER B (series / parallel)
@@ -57,7 +58,17 @@ public:
     void release() noexcept;
     void setTempo(double bpm) noexcept { tempo = bpm > 20.0 ? bpm : 120.0; }
     // one sample at `hz` (the played pitch with its glide); adds the sub and the mids
-    void tick(double hz, double gain, float& sub, float& left, float& right) noexcept;
+    // synth: the Classic sound's sample OSC A plays (BassSettings::advSynthA), nullptr: its own wave
+    void tick(double hz, double gain, float& sub, float& left, float& right, const double* synth = nullptr) noexcept;
+    // what OSC A's controls and the modulation ask of the Classic sound it plays, for the sample before its tick
+    struct Layer
+    {
+        double pitch = 1.0, phase = 0.0;   // x its frequency; PM / FM from another oscillator, cycles
+        int warp = 0;                      // BassSettings::AdvWarp, FM from its own sine only
+        double amount = 0.0, mean = 0.0;   // the Warp's Amount and the DC it adds
+        bool bends() const noexcept { return phase != 0.0 || (warp != 0 && amount > 1.0e-6); }
+    };
+    Layer synthLayer(double hz) noexcept;
     bool finished() const noexcept { return amp.stage == Env::Off; }
     double layerGain() const noexcept { return lastLayerGain; }
 
@@ -65,7 +76,7 @@ private:
     static constexpr int kControl = 16; // samples per modulation step
     struct Osc
     {
-        std::array<double, kMaxUnison> phase {};
+        std::array<double, kMaxUnison> phase {}, folded {}; // folded: the wavefolder's last input (ADAA)
     };
     struct Ramp
     {
@@ -76,9 +87,12 @@ private:
         bool on = false;
         int voices = 1;
         std::array<double, kMaxUnison> dt {}, panL {}, panR {};
-        double norm = 1.0, shape = 0.0, pm = 0.0;
+        double norm = 1.0, shape = 0.0, pm = 0.0, pitch = 1.0;
         int table = 0;
         Ramp level, wtPos;
+        int warp = 0, fmFrom = -1;       // fmFrom: the oscillator FM takes, -1 = a sine of its own
+        Ramp warpAmount, warpMean;       // warpMean: the DC the warp adds, taken off again
+        double meanFor = -1.0;           // the controls warpMean was measured at
     };
     struct Control
     {
@@ -92,7 +106,6 @@ private:
                      &noise, &gA, &kA, &gB, &kB, &width, &mid, &sub };
         }
     };
-    double oscSample(int wave, double t, double dt, double shape) const noexcept;
     double lfoHz(const BassSettings::AdvLfo&) const noexcept;
     void updateControl(double hz) noexcept;
 
@@ -111,14 +124,25 @@ private:
     int controlLeft = 0;
     std::uint64_t elapsedSamples = 0;
     double lastLayerGain = 0.0;
+    std::array<double, 3> lastOut {}; // the oscillators' last outputs (PM / FM into the Classic sound)
 };
+// The Classic oscillator's wave (drawn: its Draw Wave) at phase t, bent by OSC A's Warp and PM. second: how far its
+// second saw (Saw with Shape, Reese) is ahead; folded: the folder's last input.
+double bentSynthWave(const BassSettings&, const BassDrawWave* drawn, const Voice::Layer&, double t, double dt, double seconds,
+                     double second, double* folded) noexcept;
+
+// One cycle of oscillator `index` as the engine plays it at `hz` (its unison and level left out), `count` points:
+// the ADVANCED tab's wave window. warped = false: the same wave with its Warp off.
+void oscillatorCycle(const BassSettings&, int index, double hz, double seconds, bool warped, float* out, int count);
+// the oscillator that oscillator `index`'s FM warp takes, -1 = a sine of its own
+int fmSource(const BassSettings&, int index) noexcept;
 
 class MidFx
 {
 public:
     void prepare(double sampleRate, int maxBlock);
     void reset() noexcept;
-    void process(float* left, float* right, int numSamples, const BassSettings&) noexcept;
+    void process(float* left, float* right, int numSamples, const BassSettings&, bool withLowCut = true) noexcept;
 
 private:
     struct Stage

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -29,6 +30,8 @@ public:
 
     // 0 SYNTH, 1 SAMPLE, 2 MIX, 3 FILTER / FX, 4 MASTER, 5 ADVANCED
     void showTab(int index);
+    // ADVANCED on one of its pages: 0 - 2 OSC A / B / C, 3 SUB / FILTER, 4 ENVELOPES, 5 - 6 LFO, 7 - 8 MOD, 9 FX
+    void showAdvanced(int page);
     void stopAudition();
 
     bool isInterestedInFileDrag(const juce::StringArray& files) override;
@@ -43,6 +46,7 @@ private:
 
     void timerCallback() override;
     void selectTab(int index);
+    void showAdvancedScreen();
     void stepPreset(int delta);
     void chooseSample();
     void loadSample(const juce::File& file);
@@ -76,6 +80,9 @@ private:
     Bass808Screen screen;
     std::array<std::unique_ptr<b808::Page>, 5> pages;
     std::unique_ptr<juce::Component> advancedPanel; // the ADVANCED tab: the Advanced engine's sub-pages
+    std::function<int()> advancedOscillator;       // the oscillator its open page shows, -1 none
+    std::function<void(int)> showAdvancedPage;
+    std::function<void()> refreshAdvanced;         // its greyed-out knobs and the screen's hint
     std::unique_ptr<SectionStrip> sectionStrip;
     std::unique_ptr<BassPresetBrowser> presetBrowser;
     std::unique_ptr<juce::FileChooser> chooser;

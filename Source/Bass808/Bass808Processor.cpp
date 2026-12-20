@@ -6,6 +6,7 @@
 #include "BassPresetLibrary.h"
 #include "BassAdvancedParams.h"
 
+#include <cstring>
 #include <string_view>
 
 namespace bbg
@@ -102,6 +103,18 @@ const std::vector<FloatParam>& floatParams()
         { "oscBShape", "OSC B Shape", &BassSettings::oscBShape, 0.0f, 1.0f, 0.0f, 0.0f, "", 4 },
         { "oscBDecay", "OSC B Decay", &BassSettings::oscBDecayMs, 5.0f, 2000.0f, 180.0f, 0.0f, "ms", 4 },
         { "oscBSustain", "OSC B Sustain", &BassSettings::oscBSustain, 0.0f, 1.0f, 0.0f, 0.0f, "", 4 },
+        { "mAttack", "Dyn Attack", &BassSettings::masterAttackMs, 0.1f, 100.0f, 10.0f, 0.1f, "ms", 8 },
+        { "mRatio", "Comp Ratio", &BassSettings::masterRatio, 1.0f, 20.0f, 4.0f, 0.1f, "", 8 },
+        { "mMakeup", "Dyn Makeup", &BassSettings::masterMakeupDb, -12.0f, 18.0f, 0.0f, 0.1f, "dB", 8 },
+        { "mMix", "Dyn Mix", &BassSettings::masterMix, 0.0f, 100.0f, 0.0f, 1.0f, "%", 8 },
+        { "mWeight", "Weight 50 Hz", &BassSettings::masterWeightDb, -12.0f, 12.0f, 0.0f, 0.1f, "dB", 8 },
+        { "mBody", "Body 220 Hz", &BassSettings::masterBodyDb, -12.0f, 12.0f, 0.0f, 0.1f, "dB", 8 },
+        { "mPresence", "Presence 1 kHz", &BassSettings::masterPresenceDb, -12.0f, 12.0f, 0.0f, 0.1f, "dB", 8 },
+        { "mClip", "Clip Input", &BassSettings::masterClipDb, 0.0f, 18.0f, 0.0f, 0.1f, "dB", 8 },
+        { "hitDb", "Attack Punch", &BassSettings::hitDb, 0.0f, 12.0f, 0.0f, 0.1f, "dB", 8 },
+        { "dropDb", "First Drop", &BassSettings::dropDb, 0.0f, 24.0f, 0.0f, 0.1f, "dB", 8 },
+        { "dropMs", "Drop Time", &BassSettings::dropMs, 10.0f, 1000.0f, 200.0f, 1.0f, "ms", 8 },
+        { "tailSec", "Tail Half-Life", &BassSettings::tailSeconds, 0.1f, 5.0f, 1.0f, 0.01f, "s", 8 },
         { "lowCut", "Low Cut", &BassSettings::lowCutHz, 0.0f, 400.0f, 0.0f, 1.0f, "Hz", 6 },
     };
     return list;
@@ -155,6 +168,10 @@ juce::String valueText(const FloatParam& p, float value)
         return value < 0.005f ? juce::String("off") : juce::String(juce::roundToInt(value * 100.0f)) + " %";
     if (std::string_view(p.id) == "mHarmSide")
         return value < 0.02f ? juce::String("mid") : (value > 0.98f ? juce::String("side") : juce::String(juce::roundToInt(value * 100.0f)) + " % side");
+    if (std::string_view(p.id) == "mRatio")
+        return value <= 1.0f ? juce::String("auto") : juce::String(value, 1) + ":1";
+    if ((std::string_view(p.id) == "mClip" || std::string_view(p.id) == "dropDb") && value == 0.0f)
+        return "off";
     if (std::string_view(p.id) == "mDyn")
         return std::abs(value) < 0.005f ? juce::String("off")
                                         : juce::String(value < 0.0f ? "comp " : "xpnd ") + juce::String(juce::roundToInt(std::abs(value) * 100.0f)) + " %";
@@ -176,23 +193,20 @@ const std::vector<const BassPreset*>& trioPresets(bool stab)
     static const auto lists = []
     {
         std::array<std::vector<const BassPreset*>, 2> out;
-        for (const auto& preset : bassPresets())
-        {
-            const juce::String name(preset.name);
-            if (name.startsWith("Dancefloor - Mid "))
-                out[0].push_back(&preset);
-            else if (name.startsWith("Dancefloor - Stab "))
-                out[1].push_back(&preset);
-        }
-        // Append Neurofunk after the released Dancefloor choices: saved plain indices keep their sounds.
-        for (const auto& preset : bassPresets())
-        {
-            const juce::String name(preset.name);
-            if (name.startsWith("Neurofunk - Mid "))
-                out[0].push_back(&preset);
-            else if (name.startsWith("Neurofunk - Stab "))
-                out[1].push_back(&preset);
-        }
+        // Append Neurofunk after the released Dancefloor choices, and the drawn-wave sounds (preset files, 2026-12-20)
+        // after both: saved plain indices keep their sounds.
+        for (const bool drawn : { false, true })
+            for (const char* style : { "Dancefloor - ", "Neurofunk - " })
+                for (const auto& preset : bassPresets())
+                {
+                    const juce::String name(preset.name);
+                    if ((preset.content != nullptr) != drawn)
+                        continue;
+                    if (name.startsWith(juce::String(style) + "Mid "))
+                        out[0].push_back(&preset);
+                    else if (name.startsWith(juce::String(style) + "Stab "))
+                        out[1].push_back(&preset);
+                }
         return out;
     }();
     return lists[stab ? 1 : 0];
@@ -210,88 +224,114 @@ juce::StringArray trioChoices(bool stab)
         names.add("-");
     return names;
 }
+
+// HPDG 808's own loudness for its 808 family (BassPluginLevels.inc, written by `HPDG_Bass808Snapshot --plugin-levels`):
+// the factory bank is levelled for HPDG's lane (about -12 dBFS RMS, a bass that sits under the drums), which is 4-6 dB
+// under a real 808 one-shot. This plugin's programmes (not bassPresets(), which HPDG shares) are raised to an 808
+// library's level, the master's soft ceiling holding the peaks. Saved projects keep their own Gain.
+struct PluginLevel { const char* genre; const char* name; float db; };
+constexpr PluginLevel kPluginLevels[] {
+    { "", "", 0.0f },
+#include "BassPluginLevels.inc"
+};
+
+void applyPluginLevels(std::vector<BassPreset>& bank)
+{
+    for (auto& preset : bank)
+        for (const auto& row : kPluginLevels)
+            if (row.db != 0.0f && std::strcmp(row.genre, preset.genre) == 0 && std::strcmp(row.name, preset.name) == 0)
+            {
+                // the Gain knob ends at +6 dB; a preset already above it plays at +6
+                preset.settings.gainDb = juce::jmin(6.0f, preset.settings.gainDb + row.db);
+                break;
+            }
+}
 } // namespace
 
 const std::vector<BassPreset>& Bass808Processor::programs()
 {
-    static const auto presets = []
-    {
-        auto bank = bassPresets();
-        // Original voicings. Keep these after the released programs, whose indices are saved in projects.
-        struct Voicing
-        {
-            const char* name;
-            float punch, punchMs, attackMs, hold, decay, sustain, releaseMs;
-            float tone, drive, bias, saturation, click;
-            float bLevel, bShape, bDecay, bSustain;
-            int satModel;
-            float satDrive, satMix, gain;
-            int mode;
-            float glideMs;
-            float swellDb = 0.0f;
-            float swellMs = 20.0f;
-            float synthLevelDb = 0.0f;
-        };
-        // Each row starts with pitch and amp articulation, then A tone and B colour,
-        // followed by saturation, output gain and play mode.
-        constexpr Voicing voicings[] {
-            { "Clean - Still Air", 0.0f, 12, 6, .08f, .55f, .24f, 85,
-              700, 1.1f, .00f, .02f, -60,  -24, .05f, 430, .65f,
-              0, 0, .00f, -3.0f, BassSettings::Retrigger, 0 },
-            { "Clean - Warm Floor", 2.4f, 14, 4, .04f, .36f, .12f, 55,
-              530, 2.3f, .11f, .28f, -60,  -15, .12f, 220, .29f,
-              2, 2, .20f, -4.0f, BassSettings::Retrigger, 0 },
-            { "Clean - Soft Bloom", 1.0f, 30, 32, .14f, .52f, .25f, 140,
-              620, 1.8f, .05f, .18f, -60,  -22, .24f, 560, .38f,
-              0, 0, .00f, -3.5f, BassSettings::Legato, 0, 11, 90 },
-            { "Punch - Knock", 24.0f, 11, 1, .00f, .13f, .00f, 28,
-              1350, 3.0f, .06f, .27f, -37,  -10, .65f, 36, .02f,
-              0, 0, .00f, -4.5f, BassSettings::Retrigger, 0 },
-            { "Punch - Thud", 13.0f, 19, 2, .02f, .21f, .00f, 38,
-              650, 3.5f, .04f, .37f, -51,  -12, .21f, 71, .05f,
-              2, 4, .34f, -4.5f, BassSettings::Retrigger, 0 },
-            { "Punch - Snap", 31.0f, 8, .8f, .00f, .09f, .00f, 24,
-              2280, 2.0f, .13f, .23f, -33,  -9, .92f, 24, .00f,
-              1, 3, .38f, -5.8f, BassSettings::Retrigger, 0, 0, 20, -3.0f },
-            { "Grit - Burnt Edge", 10.0f, 18, 3, .05f, .42f, .13f, 70,
-              1130, 3.4f, .16f, .39f, -48,  -7, .86f, 170, .56f,
-              5, 9, .52f, -6.5f, BassSettings::Retrigger, 0 },
-            { "Grit - Iron Bark", 16.0f, 23, 2, .02f, .25f, .04f, 52,
-              1740, 4.2f, .07f, .36f, -47,  -5, .99f, 59, .25f,
-              4, 11, .60f, -8.0f, BassSettings::Retrigger, 0 },
-            { "Grit - Black Coil", 4.0f, 22, 11, .07f, .52f, .29f, 120,
-              900, 2.7f, .08f, .47f, -60,  -6, .52f, 560, .84f,
-              3, 8, .55f, -6.5f, BassSettings::Legato, 0 },
-            { "Slide - Low Rail", 3.0f, 19, 4, .07f, .68f, .52f, 115,
-              820, 2.0f, .04f, .18f, -60,  -15, .31f, 390, .72f,
-              0, 0, .00f, -4.0f, BassSettings::Glide, 110 },
-            { "Slide - Wire", 6.0f, 15, 3, .03f, .47f, .47f, 130,
-              1130, 2.8f, .09f, .29f, -60,  -7, .93f, 310, .82f,
-              2, 4, .32f, -5.5f, BassSettings::Glide, 175 },
-            { "Slide - Bent Steel", 14.0f, 29, 7, .10f, .81f, .63f, 165,
-              1550, 3.4f, .12f, .33f, -50,  -9, .70f, 120, .54f,
-              4, 7, .45f, -6.0f, BassSettings::Glide, 245 },
-        };
-        for (const auto& v : voicings)
-        {
-            BassSettings s;
-            s.punchSemitones = v.punch; s.punchMs = v.punchMs; s.attackMs = v.attackMs;
-            s.holdSeconds = v.hold; s.decaySeconds = v.decay; s.sustain = v.sustain; s.releaseMs = v.releaseMs;
-            s.toneHz = v.tone; s.drive = v.drive; s.bias = v.bias; s.saturation = v.saturation; s.clickDb = v.click;
-            s.oscBLevelDb = v.bLevel; s.oscBShape = v.bShape; s.oscBDecayMs = v.bDecay; s.oscBSustain = v.bSustain;
-            s.satModel = v.satModel; s.satDriveDb = v.satDrive; s.satMix = v.satMix; s.gainDb = v.gain;
-            s.mode = v.mode; s.glideMs = v.glideMs;
-            s.swellDb = v.swellDb; s.swellMs = v.swellMs;
-            s.synthLevelDb = v.synthLevelDb;
-            bank.push_back({ "Trap / Drill", v.name, s });
-        }
-        // the sounds added after 1.1.0 go after the voicings (bassPresets() has them at its end)
-        const auto later = static_cast<std::ptrdiff_t>(laterBassPresetCount());
-        const auto firstVoicing = bank.end() - static_cast<std::ptrdiff_t>(std::size(voicings));
-        std::rotate(bank.begin() + (firstVoicing - bank.begin() - later), firstVoicing, bank.end());
-        return bank;
-    }();
+    static const auto presets = buildPrograms(true);
     return presets;
+}
+
+std::vector<BassPreset> Bass808Processor::buildPrograms(bool pluginLevels)
+{
+    auto bank = bassPresets();
+    // Original voicings. Keep these after the released programs, whose indices are saved in projects.
+    struct Voicing
+    {
+        const char* name;
+        float punch, punchMs, attackMs, hold, decay, sustain, releaseMs;
+        float tone, drive, bias, saturation, click;
+        float bLevel, bShape, bDecay, bSustain;
+        int satModel;
+        float satDrive, satMix, gain;
+        int mode;
+        float glideMs;
+        float swellDb = 0.0f;
+        float swellMs = 20.0f;
+        float synthLevelDb = 0.0f;
+    };
+    // Each row starts with pitch and amp articulation, then A tone and B colour,
+    // followed by saturation, output gain and play mode.
+    constexpr Voicing voicings[] {
+        { "Clean - Still Air", 0.0f, 12, 6, .08f, .55f, .24f, 85,
+          700, 1.1f, .00f, .02f, -60,  -24, .05f, 430, .65f,
+          0, 0, .00f, -3.0f, BassSettings::Retrigger, 0 },
+        { "Clean - Warm Floor", 2.4f, 14, 4, .04f, .36f, .12f, 55,
+          530, 2.3f, .11f, .28f, -60,  -15, .12f, 220, .29f,
+          2, 2, .20f, -4.0f, BassSettings::Retrigger, 0 },
+        { "Clean - Soft Bloom", 1.0f, 30, 32, .14f, .52f, .25f, 140,
+          620, 1.8f, .05f, .18f, -60,  -22, .24f, 560, .38f,
+          0, 0, .00f, -3.5f, BassSettings::Legato, 0, 11, 90 },
+        { "Punch - Knock", 24.0f, 11, 1, .00f, .13f, .00f, 28,
+          1350, 3.0f, .06f, .27f, -37,  -10, .65f, 36, .02f,
+          0, 0, .00f, -4.5f, BassSettings::Retrigger, 0 },
+        { "Punch - Thud", 13.0f, 19, 2, .02f, .21f, .00f, 38,
+          650, 3.5f, .04f, .37f, -51,  -12, .21f, 71, .05f,
+          2, 4, .34f, -4.5f, BassSettings::Retrigger, 0 },
+        { "Punch - Snap", 31.0f, 8, .8f, .00f, .09f, .00f, 24,
+          2280, 2.0f, .13f, .23f, -33,  -9, .92f, 24, .00f,
+          1, 3, .38f, -5.8f, BassSettings::Retrigger, 0, 0, 20, -3.0f },
+        { "Grit - Burnt Edge", 10.0f, 18, 3, .05f, .42f, .13f, 70,
+          1130, 3.4f, .16f, .39f, -48,  -7, .86f, 170, .56f,
+          5, 9, .52f, -6.5f, BassSettings::Retrigger, 0 },
+        { "Grit - Iron Bark", 16.0f, 23, 2, .02f, .25f, .04f, 52,
+          1740, 4.2f, .07f, .36f, -47,  -5, .99f, 59, .25f,
+          4, 11, .60f, -8.0f, BassSettings::Retrigger, 0 },
+        { "Grit - Black Coil", 4.0f, 22, 11, .07f, .52f, .29f, 120,
+          900, 2.7f, .08f, .47f, -60,  -6, .52f, 560, .84f,
+          3, 8, .55f, -6.5f, BassSettings::Legato, 0 },
+        { "Slide - Low Rail", 3.0f, 19, 4, .07f, .68f, .52f, 115,
+          820, 2.0f, .04f, .18f, -60,  -15, .31f, 390, .72f,
+          0, 0, .00f, -4.0f, BassSettings::Glide, 110 },
+        { "Slide - Wire", 6.0f, 15, 3, .03f, .47f, .47f, 130,
+          1130, 2.8f, .09f, .29f, -60,  -7, .93f, 310, .82f,
+          2, 4, .32f, -5.5f, BassSettings::Glide, 175 },
+        { "Slide - Bent Steel", 14.0f, 29, 7, .10f, .81f, .63f, 165,
+          1550, 3.4f, .12f, .33f, -50,  -9, .70f, 120, .54f,
+          4, 7, .45f, -6.0f, BassSettings::Glide, 245 },
+    };
+    for (const auto& v : voicings)
+    {
+        BassSettings s;
+        s.punchSemitones = v.punch; s.punchMs = v.punchMs; s.attackMs = v.attackMs;
+        s.holdSeconds = v.hold; s.decaySeconds = v.decay; s.sustain = v.sustain; s.releaseMs = v.releaseMs;
+        s.toneHz = v.tone; s.drive = v.drive; s.bias = v.bias; s.saturation = v.saturation; s.clickDb = v.click;
+        s.oscBLevelDb = v.bLevel; s.oscBShape = v.bShape; s.oscBDecayMs = v.bDecay; s.oscBSustain = v.bSustain;
+        s.satModel = v.satModel; s.satDriveDb = v.satDrive; s.satMix = v.satMix; s.gainDb = v.gain;
+        s.mode = v.mode; s.glideMs = v.glideMs;
+        s.swellDb = v.swellDb; s.swellMs = v.swellMs;
+        s.synthLevelDb = v.synthLevelDb;
+        bank.push_back({ "Trap / Drill", v.name, s });
+    }
+    // the sounds added after 1.1.0 go after the voicings (bassPresets() has them at its end)
+    const auto later = static_cast<std::ptrdiff_t>(laterBassPresetCount());
+    const auto firstVoicing = bank.end() - static_cast<std::ptrdiff_t>(std::size(voicings));
+    std::rotate(bank.begin() + (firstVoicing - bank.begin() - later), firstVoicing, bank.end());
+    if (pluginLevels)
+        applyPluginLevels(bank);
+    return bank;
 }
 
 Bass808Processor::Bass808Processor()
@@ -311,7 +351,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout Bass808Processor::createLayo
 {
     const BassSettings defaults;
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
-    for (const auto& p : floatParams())
+    const auto addFloat = [&](const FloatParam& p)
     {
         juce::NormalisableRange<float> range(p.low, p.high, p.step);
         if (p.centre > 0.0f)
@@ -322,7 +362,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Bass808Processor::createLayo
             juce::AudioParameterFloatAttributes()
                 .withLabel(p.unit)
                 .withStringFromValueFunction([copy](float value, int) { return valueText(copy, value); })));
-    }
+    };
+    for (const auto& p : floatParams())
+        if (p.version < 8) addFloat(p);
     for (const auto& p : choiceParams())
         layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID { p.id, p.version }, p.name,
                                                                 juce::StringArray::fromTokens(p.choices, ",", ""), defaults.*(p.field)));
@@ -348,6 +390,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout Bass808Processor::createLayo
     layout.add(std::make_unique<juce::AudioParameterBool>(juce::ParameterID { "trio", 6 }, "Trio", false));
     layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID { "trioMid", 6 }, "Trio Ch 2", trioChoices(false), 0));
     layout.add(std::make_unique<juce::AudioParameterChoice>(juce::ParameterID { "trioStab", 6 }, "Trio Ch 3", trioChoices(true), 0));
+    // Append new controls after all released host parameter indices.
+    for (const auto& p : floatParams())
+        if (p.version >= 8) addFloat(p);
     return layout;
 }
 
@@ -443,6 +488,34 @@ void Bass808Processor::newDrawPreset()
     clearSample();
     writeSettings(s);
     userPresetName = "Untitled";
+}
+
+void Bass808Processor::playSynthInOscA()
+{
+    for (const char* id : { "advOscAOct", "advOscASemi", "advOscAFine", "advOscALevel", "advOscAPan", "advOscAPmFrom", "advOscAWarp" })
+        setParameter(id, 0.0f);
+    setParameter("advOscAAudible", 1.0f);
+    setParameter("advSynthA", 1.0f);
+    setParameter("advOscAOn", 1.0f);
+}
+
+void Bass808Processor::enterAdvanced()
+{
+    const auto s = currentSettings();
+    const bool sources = s.advOsc[0].on || s.advOsc[1].on || s.advOsc[2].on || s.advSubOn || s.advSampleOn || s.advNoiseDb > -59.5f;
+    if (!sources)
+    {
+        const BassSettings defaults;
+        for (const auto& p : advancedParams())
+            if (p.id != "advEngine")
+                setParameter(p.id.toRawUTF8(), p.get(defaults));
+        playSynthInOscA();
+        // the sound brings its own envelope; only the release is the Advanced one, at the length it had
+        setParameter("advAmpA", 0.1f);
+        setParameter("advAmpS", 1.0f);
+        setParameter("advAmpR", s.releaseMs);
+    }
+    setParameter("advEngine", 1.0f);
 }
 
 std::shared_ptr<const BassDrawWave> Bass808Processor::getDrawWave() const
@@ -705,30 +778,28 @@ void Bass808Processor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
         renderAll(position, numSamples - position);
 
     // the master: mono in, stereo out (a mono output gets the middle: left + right is the mono sound)
-    master.process(mono.data(), left.data(), right.data(), numSamples, settings);
-    if (settings.engine == BassSettings::Advanced)
-        for (int i = 0; i < numSamples; ++i)
-        {
-            left[static_cast<size_t>(i)] += side[static_cast<size_t>(i)];
-            right[static_cast<size_t>(i)] -= side[static_cast<size_t>(i)];
-        }
+    master.process(mono.data(), left.data(), right.data(), numSamples, settings,
+                   settings.engine == BassSettings::Advanced ? side.data() : nullptr);
     masterCorrelationNow.store(master.correlation(), std::memory_order_relaxed);
     masterGainNow.store(master.gainChangeDb(), std::memory_order_relaxed);
     // the Trio voices, each through its own preset's master, summed after the main sound's
     for (auto& voice : trio)
         if (voice.preset != nullptr && (trioOn || voice.engine.isActive()))
         {
-            voice.master.process(voice.mono.data(), voice.left.data(), voice.right.data(), numSamples, voice.preset->settings);
+            voice.master.process(voice.mono.data(), voice.left.data(), voice.right.data(), numSamples, voice.preset->settings, voice.side.data());
             for (int i = 0; i < numSamples; ++i)
             {
-                left[static_cast<size_t>(i)] += voice.left[static_cast<size_t>(i)] + voice.side[static_cast<size_t>(i)];
-                right[static_cast<size_t>(i)] += voice.right[static_cast<size_t>(i)] - voice.side[static_cast<size_t>(i)];
+                left[static_cast<size_t>(i)] += voice.left[static_cast<size_t>(i)];
+                right[static_cast<size_t>(i)] += voice.right[static_cast<size_t>(i)];
             }
         }
     // the safety ceiling after the sum (Bass 2.0): an Advanced sound's stereo half comes after the master's LIMIT, and
     // Trio's three sounds add up (in phase +9.5 dB). Under -1.9 dBFS nothing changes; above, a soft knee up to -0.2 dBFS.
-    // A Classic sound without Trio never reaches it (its output stays bit-identical).
-    if ((settings.engine == BassSettings::Advanced && settings.masterLimit) || trioOn)
+    // A Classic sound without Trio never reaches it (its output stays bit-identical), nor does one taken into Advanced
+    // (synthInA) while it is mono: LIMIT has held it already.
+    const bool wide = !settings.synthInA()
+        || std::any_of(side.begin(), side.begin() + numSamples, [](float x) { return std::abs(x) > 1.0e-6f; });
+    if ((settings.engine == BassSettings::Advanced && settings.masterLimit && wide) || trioOn)
         for (auto* channel : { &left, &right })
             for (int i = 0; i < numSamples; ++i)
             {

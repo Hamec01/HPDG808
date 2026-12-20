@@ -3,6 +3,7 @@
 #include <complex>
 
 #include "Audio/Synth808Voice.h"
+#include "Bass808/BassAdvanced.h"
 #include "Bass808/Bass808Widgets.h"
 #include "Bass808/BassExport.h"
 #include "Bass808/BassMaster.h"
@@ -274,10 +275,119 @@ void Bass808Screen::setMode(Mode newMode)
     autoMode.setVisible(showTools);
     frameSelector.setVisible(showTools && visibleDrawWave != nullptr && !visibleDrawWave->frames().empty());
     mode = newMode;
+    if (mode == Oscillator)
+        readOscillator();
     syncReference();
     settleTicks = 1;
     setMouseCursor(juce::MouseCursor::NormalCursor);
     repaint();
+}
+
+void Bass808Screen::setHint(const juce::String& text)
+{
+    if (hint == text)
+        return;
+    hint = text;
+    repaint();
+}
+
+void Bass808Screen::setOscillator(int index)
+{
+    oscillator = juce::jlimit(0, 2, index);
+    if (mode == Oscillator)
+        readOscillator();
+    repaint();
+}
+
+void Bass808Screen::readOscillator()
+{
+    constexpr int kPoints = 720, kHarmonics = 48;
+    settings = bass.currentSettings();
+    const double hz = BassEngine::noteHz(bass.lastNote(), settings.tuneSemitones);
+    oscWave.resize(kPoints);
+    oscPlain.resize(kPoints);
+    // a drawn sequence moves over the note: 0.3 s in, past its attack
+    adv::oscillatorCycle(settings, oscillator, hz, 0.3, true, oscWave.data(), kPoints);
+    adv::oscillatorCycle(settings, oscillator, hz, 0.3, false, oscPlain.data(), kPoints);
+    oscHarmonics.assign(kHarmonics, 0.0f);
+    float strongest = 1.0e-6f;
+    for (int h = 1; h <= kHarmonics; ++h)
+    {
+        std::complex<double> sum, turn = 1.0;
+        const auto step = std::polar(1.0, -juce::MathConstants<double>::twoPi * h / kPoints);
+        for (float x : oscWave)
+        {
+            sum += static_cast<double>(x) * turn;
+            turn *= step;
+        }
+        auto& level = oscHarmonics[static_cast<size_t>(h - 1)];
+        level = static_cast<float>(std::abs(sum));
+        strongest = std::max(strongest, level);
+    }
+    for (float& level : oscHarmonics)
+        level = juce::Decibels::gainToDecibels(level / strongest, -100.0f);
+}
+
+void Bass808Screen::paintOscillator(juce::Graphics& g, juce::Rectangle<float> area)
+{
+    if (oscWave.empty())
+        return;
+    const auto& o = settings.advOsc[static_cast<size_t>(oscillator)];
+    static const char* waves[] { "SINE", "TRIANGLE", "SAW", "SQUARE", "PULSE", "WAVETABLE" };
+    static const char* warps[] { "OFF", "FM", "SYNC", "FOLD", "PWM" };
+    const juce::String name = "OSC " + juce::String::charToString(static_cast<juce::juce_wchar>('A' + oscillator));
+    const bool drawn = oscillator == 0 && settings.advDrawA && settings.drawWaveEnabled && settings.drawnWave != nullptr;
+    const bool synth = oscillator == 0 && settings.advSynthA;
+    const juce::String wave = synth ? "SYNTH TAB" : drawn ? "DRAWN WAVE"
+        : o.wave == BassSettings::AdvWavetable ? juce::String(wt::Bank::name(o.table)).toUpperCase() : waves[juce::jlimit(0, 5, o.wave)];
+    const bool warping = o.warp != BassSettings::WarpOff && o.warpAmount > 0.0f;
+    const bool sounding = settings.engine == BassSettings::Advanced && o.on;
+    auto title = name + "  /  " + wave;
+    if (o.warp != BassSettings::WarpOff)
+        title << "  /  " << warps[juce::jlimit(0, 4, o.warp)] << "  " << juce::roundToInt(o.warpAmount * 100.0f) << " %";
+    label(g, title, getLocalBounds().toFloat().reduced(14.0f, 8.0f), sounding ? colour::textBright : colour::textMuted, 13.0f);
+
+    auto cycle = area.removeFromLeft(area.getWidth() * 0.66f);
+    area.removeFromLeft(14.0f);
+    const auto harmonics = area;
+    grid(g, cycle, 8, 4);
+    const float scale = 0.95f / std::max(peakOf(oscWave), peakOf(oscPlain));
+    if (warping)
+        drawLine(g, oscPlain.data(), static_cast<int>(oscPlain.size()), cycle, colour::teal.withAlpha(0.75f), 1.2f, scale);
+    const auto line = sounding ? colour::accentGlow : colour::textMuted;
+    drawLine(g, oscWave.data(), static_cast<int>(oscWave.size()), cycle, line, 2.0f, scale);
+
+    // harmonics 1 .. 48, 0 .. -60 dB
+    grid(g, harmonics, 1, 4);
+    const float step = harmonics.getWidth() / static_cast<float>(oscHarmonics.size());
+    for (size_t i = 0; i < oscHarmonics.size(); ++i)
+    {
+        const float height = harmonics.getHeight() * juce::jlimit(0.0f, 1.0f, 1.0f + oscHarmonics[i] / 60.0f);
+        if (height < 1.0f)
+            continue;
+        g.setColour(line.withAlpha(i == 0 ? 1.0f : 0.72f));
+        g.fillRect(harmonics.getX() + step * static_cast<float>(i) + 1.0f, harmonics.getBottom() - height, std::max(1.0f, step - 2.0f), height);
+    }
+    label(g, "HARMONICS 1-48", harmonics.withY(8.0f).withHeight(16.0f), colour::textMuted, 11.0f);
+
+    juce::String note;
+    if (settings.engine != BassSettings::Advanced)
+        note = "Turn any knob below: the sound moves into Advanced as it is, and the knob works on it.";
+    else if (!o.on)
+        note = name + " is off. Press ON to hear it.";
+    else if (o.warp == BassSettings::WarpFm)
+    {
+        const int source = adv::fmSource(settings, oscillator);
+        note = source >= 0 ? "FM from OSC " + juce::String::charToString(static_cast<juce::juce_wchar>('A' + source))
+                           : juce::String("FM from its own sine");
+        if (source < 0 && oscillator < 2)
+            note << (oscillator == 0 ? ". Turn OSC B or C on to use it instead." : ". Turn OSC C on to use it instead.");
+    }
+    else if (warping)
+        note = "Behind: the wave without Warp";
+    else if (synth)
+        note = "OSC A plays your sound from the SYNTH tab. Pick a Wave for a plain oscillator.";
+    label(g, note, cycle.withTrimmedLeft(6.0f).withTrimmedBottom(3.0f), colour::textMuted, 11.5f, juce::Justification::bottomLeft);
 }
 
 void Bass808Screen::resized()
@@ -371,6 +481,14 @@ Bass808Processor::ReferenceView Bass808Screen::drawingReference() const
     return view;
 }
 
+// an Advanced sound plays neither the SYNTH tab nor its drawn wave by itself: OSC A takes them
+void Bass808Screen::playDrawn()
+{
+    const auto s = bass.currentSettings();
+    if (s.engine == BassSettings::Advanced && !s.synthInA() && !(s.advDrawA && s.advOsc[0].on))
+        bass.playSynthInOscA();
+}
+
 void Bass808Screen::autoDraw()
 {
     syncDrawWave();
@@ -387,6 +505,7 @@ void Bass808Screen::autoDraw()
         rememberDrawWave();
         bass.setDrawWave(sequence);
         setParameter("oscADraw", 1.0f);
+        playDrawn();
         setParameter("sustain", 1.0f);
         setParameter("swell", 0.0f);
         setParameter("punch", 0.0f);
@@ -421,6 +540,7 @@ void Bass808Screen::autoDraw()
     syncDrawWave();
     drawUndo = std::move(history);
     setParameter("oscADraw", 1.0f);
+    playDrawn();
     setParameter("attack", envelope.attackMs);
     setParameter("hold", envelope.holdSeconds);
     setParameter("decay", envelope.decaySeconds);
@@ -641,6 +761,8 @@ void Bass808Screen::timerCallback()
         renderedNote = bass.lastNote();
         settleTicks = 3;
         previewDirty = true;
+        if (mode == Oscillator)
+            readOscillator();
         repaint();
     }
     if (settleTicks > 0 && --settleTicks == 0)
@@ -667,7 +789,7 @@ void Bass808Screen::timerCallback()
 void Bass808Screen::renderPreviews()
 {
     settings = bass.currentSettings();
-    if (usesSynthTimeline())
+    if (usesSynthTimeline() || mode == Oscillator)
         return;
     const int note = renderedNote;
     full = BassEngine::renderNote(settings, renderedSample, note, kSeconds, kRate);
@@ -716,6 +838,7 @@ void Bass808Screen::paint(juce::Graphics& g)
         case Mix: paintMix(g, area); break;
         case Effects: paintEffects(g, area); break;
         case Master: paintMaster(g, area); break;
+        case Oscillator: paintOscillator(g, area); break;
     }
 }
 
@@ -1067,7 +1190,9 @@ void Bass808Screen::paintMix(juce::Graphics& g, juce::Rectangle<float> area)
               colour::textBright, 11.0f);
     }
     const auto top = getLocalBounds().toFloat().reduced(14.0f, 8.0f);
-    if (renderedSample == nullptr)
+    if (hint.isNotEmpty())
+        label(g, hint, top, colour::accentGlow, 13.0f);
+    else if (renderedSample == nullptr)
         label(g, "LAYERS   no sample loaded: the synth alone (load one on the SAMPLE tab)", top, colour::text, 12.0f);
     else
     {
@@ -1328,7 +1453,7 @@ void Bass808Screen::paintMaster(juce::Graphics& g, juce::Rectangle<float> area)
         else
             transfer.lineTo(dx(in), dy(out));
     }
-    const bool dynamicsOn = std::abs(now.masterDynamics) >= 0.005f;
+    const bool dynamicsOn = BassMaster::dynamicsActive(now);
     g.setColour(dynamicsOn ? colour::accentGlow : colour::textMuted);
     g.strokePath(transfer, juce::PathStrokeType(1.8f));
     if (dynamicsOn)
@@ -1336,7 +1461,7 @@ void Bass808Screen::paintMaster(juce::Graphics& g, juce::Rectangle<float> area)
         g.setColour(colour::tealBright.withAlpha(0.5f));
         g.drawVerticalLine(juce::roundToInt(dx(now.masterThresholdDb)), dynArea.getY(), dynArea.getBottom());
     }
-    label(g, dynamicsOn ? (now.masterDynamics < 0.0f ? "DYNAMICS  comp" : "DYNAMICS  expand") : "DYNAMICS  off",
+    label(g, dynamicsOn ? (now.masterRatio > 1.0f || now.masterDynamics < 0.0f ? "DYNAMICS  comp" : (now.masterDynamics > 0.0f ? "DYNAMICS  expand" : "DYNAMICS  gain")) : "DYNAMICS  off",
           dynArea.withY(getLocalBounds().toFloat().getY() + 8.0f).withHeight(16.0f), colour::text, 12.0f);
     if (liveActive && dynamicsOn)
         label(g, juce::String(bass.masterGainDb(), 1) + " dB", dynArea.reduced(4.0f), colour::tealBright, 11.0f, juce::Justification::bottomRight);

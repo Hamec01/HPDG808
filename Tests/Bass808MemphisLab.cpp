@@ -124,8 +124,8 @@ int runBass808MemphisLab()
         }
     };
     for (const auto& p : bassPresets())
-        memphis += juce::String(p.name).startsWith("Memphis Trap") ? 1 : 0;
-    check(memphis == 6, "the bank holds only the six M808 Memphis presets: " + juce::String(memphis));
+        memphis += juce::String(p.name).startsWith("Memphis Trap - M808 ") ? 1 : 0;
+    check(memphis == 6, "the bank holds the six M808 Memphis presets: " + juce::String(memphis));
 
     for (const auto& spec : specs)
     {

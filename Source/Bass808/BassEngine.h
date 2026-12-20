@@ -63,7 +63,8 @@ public:
     // Adds this voice to `out`; lfo: the LFO per sample (-1 .. 1).
     void render(float* out, const float* lfo, int numSamples);
     // The Advanced engine (BassSettings::engine): adds the sub (mono) and the mids (stereo).
-    void renderAdvanced(float* sub, float* left, float* right, int numSamples, double tempo);
+    // lfo: Classic's LFO, for its sound as OSC A (BassSettings::advSynthA).
+    void renderAdvanced(float* sub, float* left, float* right, int numSamples, double tempo, const float* lfo);
 
     struct Biquad // RBJ, also the engine's bus filter
     {
@@ -104,6 +105,10 @@ private:
     double oscBSample(double level) noexcept;
     double classicOscillator(double phaseIncrement) noexcept;
     double clickSample() noexcept;
+    double contourGain() noexcept;
+    double contour = 1.0, dropStep = 1.0, tailStep = 1.0;
+    double hit = 0.0, hitStep = 1.0;
+    int dropRemaining = 0;
     double sampleSample() noexcept;
     double filterSample(double x, double lfo) noexcept;
 
@@ -117,6 +122,9 @@ private:
     bool advancedStarted = false, advancedReleased = false;
     int advancedNote = 48;
     float advancedVelocity = 1.0f;
+    adv::Voice::Layer layer {};  // OSC A's pitch / PM / Warp on the Classic sound it plays; neutral in Classic
+    double layerFolded = 0.0;
+    bool inOscA = false;         // render() runs as OSC A
 
     double baseHz = 65.4, semitones = 0.0, targetSemitones = 0.0, glideStep = 0.0;
     int glideRemaining = 0;
@@ -227,7 +235,8 @@ private:
 
     std::array<BassVoice::Svf, 2> busStages {};
     std::array<BassVoice::Svf, 2> lowCutStages {}; // BassSettings::lowCutHz
-    void processLowCut(float* out, int n) noexcept;
+    std::array<BassVoice::Svf, 2> lowCutSide {}; // Advanced playing the Classic sound: its side's
+    void processLowCut(float* out, int n, std::array<BassVoice::Svf, 2>& stages) noexcept;
     double busPosition = 0.0;       // the smoothed busFilter
     int busKind = 0;                // -1 low-pass, 1 high-pass, 0 off
     std::array<BassVoice::Svf, 2> busFadeStages {}; // the filter faded out after a switch

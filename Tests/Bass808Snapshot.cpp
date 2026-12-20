@@ -10,6 +10,8 @@
 #include "../Source/Bass808/Bass808Editor.h"
 #include "../Source/Bass808/Bass808Processor.h"
 #include "Bass808/BassExport.h"
+#include "Bass808/BassSettingsIO.h"
+#include "Bass808/BassMaster.h"
 
 using namespace bbg;
 
@@ -20,7 +22,11 @@ int writeGolden(const juce::File& file);
 int checkGolden(const juce::File& file);
 int runAdvancedRender(const juce::File& spec, const juce::File& out, double bpm);
 int runArticulationRender(const juce::File& spec, const juce::File& out);
+int runPluginLevels(const juce::File& outInc, double target);
+int checkPluginLevels(double target);
 int checkWavetables();
+int checkAdvancedSwitch(const juce::File& shots); // Tests/Bass808AdvancedSwitchLab.cpp
+int checkWarp(const juce::File& shots);
 int makeOwnerBassPatches(const juce::File&, const juce::File&);
 int checkOwnerBassEngine();
 int checkOwnerBassFactory();
@@ -642,39 +648,46 @@ int checkTrio()
     check(midChoice != nullptr && stabChoice != nullptr, "Trio choice parameters exist");
     if (midChoice != nullptr && stabChoice != nullptr)
     {
+        // the released order: the Dancefloor rows, the Neurofunk rows, then the presets from files (2026-12-20)
         bool legacyOrder = true;
         int midCount = 0, stabCount = 0;
-        for (const auto& preset : bassPresets())
-        {
-            const juce::String name(preset.name);
-            if (name.startsWith("Dancefloor - Mid "))
-                legacyOrder &= midChoice->choices[midCount++] == name.fromFirstOccurrenceOf(" - ", false, false);
-            if (name.startsWith("Dancefloor - Stab "))
-                legacyOrder &= stabChoice->choices[stabCount++] == name.fromFirstOccurrenceOf(" - ", false, false);
-        }
-        check(legacyOrder, "released Dancefloor Trio indices and labels stay unchanged");
-        check(midChoice->choices.size() == midCount + 4 && stabChoice->choices.size() == stabCount + 1,
-              "Trio exposes four Neurofunk mids and one Neurofunk reply");
+        for (const bool drawn : { false, true })
+            for (const char* style : { "Dancefloor - ", "Neurofunk - " })
+                for (const auto& preset : bassPresets())
+                {
+                    const juce::String name(preset.name);
+                    if ((preset.content != nullptr) != drawn || !name.startsWith(style))
+                        continue;
+                    const auto label = name.startsWith("Neurofunk - ") ? name : name.fromFirstOccurrenceOf(" - ", false, false);
+                    if (name.startsWith(juce::String(style) + "Mid "))
+                        legacyOrder &= midChoice->choices[midCount++] == label;
+                    if (name.startsWith(juce::String(style) + "Stab "))
+                        legacyOrder &= stabChoice->choices[stabCount++] == label;
+                }
+        check(legacyOrder, "released Trio indices and labels stay unchanged, new sounds come after them");
+        check(midChoice->choices.indexOf("Neurofunk - Mid Dark Reese") == 11 && stabChoice->choices.indexOf("Neurofunk - Stab Body Reply") == 7,
+              "the first Neurofunk mid and reply keep their saved places");
+        check(midChoice->choices.size() == midCount && stabChoice->choices.size() == stabCount, "Trio exposes every Dancefloor and Neurofunk mid and stab");
         set(bass, "trio", 1.0f);
         bool neuroSounds = true;
-        for (int i = midCount; i < midChoice->choices.size(); ++i)
+        for (int i = 0; i < midChoice->choices.size(); ++i)
         {
             set(bass, "trioMid", static_cast<float>(i));
-            neuroSounds &= midChoice->choices[i].startsWith("Neurofunk - Mid ") && render(bass, 2, 41) > 1.0e-6;
+            neuroSounds &= render(bass, 2, 41) > 1.0e-6;
         }
-        for (int i = stabCount; i < stabChoice->choices.size(); ++i)
+        for (int i = 0; i < stabChoice->choices.size(); ++i)
         {
             set(bass, "trioStab", static_cast<float>(i));
-            neuroSounds &= stabChoice->choices[i].startsWith("Neurofunk - Stab ") && render(bass, 3, 41) > 1.0e-6;
+            neuroSounds &= render(bass, 3, 41) > 1.0e-6;
         }
-        check(neuroSounds, "every Neurofunk Trio choice renders on its MIDI channel");
+        check(neuroSounds, "every Trio choice renders on its MIDI channel");
         juce::MemoryBlock neuroState;
         bass.getStateInformation(neuroState);
         set(bass, "trioMid", 0.0f);
         set(bass, "trioStab", 0.0f);
         bass.setStateInformation(neuroState.getData(), static_cast<int>(neuroState.getSize()));
         check(midChoice->getIndex() == midChoice->choices.size() - 1 && stabChoice->getIndex() == stabChoice->choices.size() - 1,
-              "Neurofunk Trio choices survive a saved-state roundtrip");
+              "Trio choices survive a saved-state roundtrip");
     }
 
     // a state from before Trio / Low Cut: both off
@@ -699,6 +712,100 @@ int checkTrio()
     std::printf("%s\n", failures == 0 ? "PASS" : "FAIL");
     return failures == 0 ? 0 : 1;
 }
+
+int checkMixControls()
+{
+    int failures = 0;
+    const auto check = [&](bool ok, const char* text)
+    {
+        std::printf("%s %s\n", ok ? "ok" : "FAIL", text);
+        if (!ok) ++failures;
+    };
+    constexpr int rate = 48000;
+    const auto rms = [](const std::vector<float>& x, int start, int count)
+    {
+        double power = 0;
+        for (int i = start; i < start + count; ++i)
+            power += x[static_cast<size_t>(i)] * x[static_cast<size_t>(i)];
+        return std::sqrt(power / count);
+    };
+    const auto process = [](const BassSettings& s, const std::vector<float>& in)
+    {
+        BassMaster m;
+        m.prepare(48000);
+        auto l = in, r = in;
+        m.process(in.data(), l.data(), r.data(), static_cast<int>(in.size()), s);
+        return l;
+    };
+    BassSettings settings;
+    std::vector<float> signal(rate, 0.5f);
+    check(process(settings, signal) == signal, "neutral passthrough");
+    settings.masterRatio = 4;
+    settings.masterThresholdDb = -18;
+    settings.masterMakeupDb = 3;
+    settings.masterAttackMs = 0.5f;
+    const auto wet = process(settings, signal);
+    settings.masterAttackMs = 80;
+    check(process(settings, signal)[480] > wet[480], "attack preserves transient");
+    settings.masterAttackMs = 0.5f;
+    settings.masterMix = 50;
+    const auto mixed = process(settings, signal);
+    check(std::abs(mixed.back() - 0.5f * (wet.back() + signal.back())) < 1.e-5f
+          && std::abs(20 * std::log10(wet.back() / 0.5) + 6.0) < 0.1, "ratio, makeup and parallel mix");
+    settings.masterMix = 0;
+    check(process(settings, signal) == signal, "dry bypass");
+    settings.masterClipDb = 12;
+    check(std::abs(process(settings, signal).back() - BassMaster::kCeiling) < 1.e-6, "clip without LIMIT");
+    settings.masterWeightDb = 6;
+    settings.masterBodyDb = -6;
+    settings.masterPresenceDb = 3;
+    settings.hitDb = 4;
+    settings.dropMs = 300;
+    settings.dropDb = 8;
+    settings.tailSeconds = 1;
+    const auto tree = bassSettingsToTree(settings);
+    check(bassSettingsToTree(bassSettingsFromTree(tree)).isEquivalentTo(tree), "mix preset round trip");
+    settings.masterClipDb = 0;
+    for (const int hz : { 50, 220, 1000 })
+    {
+        for (int i = 0; i < rate; ++i)
+            signal[static_cast<size_t>(i)] = static_cast<float>(0.1 * std::sin(juce::MathConstants<double>::twoPi * hz * i / rate));
+        const double gain = 20 * std::log10(rms(process(settings, signal), 24000, 24000) / rms(signal, 24000, 24000));
+        check(std::abs(gain - BassMaster::responseDb(settings, hz)) < 0.05, "EQ vs display");
+    }
+
+    BassSettings plain;
+    plain.sustain = 1;
+    plain.satModel = 0;
+    const auto held = BassEngine::renderNote(plain, {}, 33, 1.5, rate);
+    plain.hitDb = 6;
+    const auto punch = BassEngine::renderNote(plain, {}, 33, 1.5, rate);
+    check(rms(punch, 0, 960) > 1.4 * rms(held, 0, 960) && punch.back() == held.back(), "punch leaves tail intact");
+    plain.hitDb = 0;
+    plain.dropDb = 8;
+    plain.dropMs = 300;
+    plain.tailSeconds = 1;
+    const auto shaped = BassEngine::renderNote(plain, {}, 33, 1.5, rate);
+    for (const int pos : { 14400, 62400 })
+        check(std::abs(20 * std::log10(rms(shaped, pos, 480) / rms(held, pos, 480)) + (pos == 14400 ? 8 : 14)) < 0.1,
+              "two-stage envelope");
+
+    std::vector<double> falls;
+    for (const auto& p : bassPresets())
+        if (juce::String(p.name).startsWith("Dark Trap - "))
+        {
+            const auto x = process(p.settings, BassEngine::renderNote(p.settings, p.sample, 31, 1.0, rate));
+            const double fall = 20 * std::log10(rms(x, 0, 4800) / rms(x, 36000, 4800));
+            std::printf("%s %.2f dB\n", p.name, fall);
+            falls.push_back(fall);
+        }
+    std::sort(falls.begin(), falls.end());
+    check(!falls.empty() && falls.front() > 8.0 && falls.back() < 16.0, "individual Dark contours");
+    const double median = falls.empty() ? 0 : falls[falls.size() / 2];
+    std::printf("Dark median fall at 750 ms %.2f dB\n", median);
+    check(median >= 10 && median <= 14, "Dark decay");
+    return failures == 0 ? 0 : 1;
+}
 } // namespace
 
 int main(int argc, char* argv[])
@@ -718,16 +825,26 @@ int main(int argc, char* argv[])
         return checkAutoGrid(juce::File(juce::String(argv[2])));
     if ((argc == 4 || argc == 5) && juce::String(argv[1]) == "--adv-render")
         return runAdvancedRender(juce::File(juce::String(argv[2])), juce::File(juce::String(argv[3])), argc == 5 ? juce::String(argv[4]).getDoubleValue() : 174.0);
+    if ((argc == 3 || argc == 4) && juce::String(argv[1]) == "--plugin-levels")
+        return runPluginLevels(juce::File(juce::String(argv[2])), argc == 4 ? juce::String(argv[3]).getDoubleValue() : -9.0);
+    if ((argc == 2 || argc == 3) && juce::String(argv[1]) == "--plugin-levels-check")
+        return checkPluginLevels(argc == 3 ? juce::String(argv[2]).getDoubleValue() : -9.0);
     if (argc == 4 && juce::String(argv[1]) == "--adv-artic")
         return runArticulationRender(juce::File(juce::String(argv[2])), juce::File(juce::String(argv[3])));
     if (argc == 3 && juce::String(argv[1]) == "--golden-write")
         return writeGolden(juce::File(juce::String(argv[2])));
     if (argc == 3 && juce::String(argv[1]) == "--golden-check")
         return checkGolden(juce::File(juce::String(argv[2])));
+    if ((argc == 2 || argc == 3) && juce::String(argv[1]) == "--warp-check")
+        return checkWarp(argc == 3 ? juce::File(juce::String(argv[2])) : juce::File());
+    if ((argc == 2 || argc == 3) && juce::String(argv[1]) == "--advanced-switch-check")
+        return checkAdvancedSwitch(argc == 3 ? juce::File(juce::String(argv[2])) : juce::File());
     if (argc == 2 && juce::String(argv[1]) == "--wavetable-check")
         return checkWavetables();
     if (argc == 2 && juce::String(argv[1]) == "--trio-check")
         return checkTrio();
+    if (argc == 2 && juce::String(argv[1]) == "--mix-check")
+        return checkMixControls();
     if (argc == 2 && juce::String(argv[1]) == "--memphis-check")
         return runBass808MemphisLab();
     if (argc == 3 && juce::String(argv[1]) == "--osc-b")

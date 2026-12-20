@@ -10,6 +10,7 @@
 //     rms / peak dBFS, band shares (sub < 100 Hz, low-mid 100-300, mid 300-2k, high > 2k, of the mono sum), side / mid
 //     energy over the whole band and under 120 Hz (a mono sub: ~0), L / R correlation, fundamental error in cents
 //     of the first note's sub band (zero crossings), real-time factor of the render.
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include "Bass808/Bass808Processor.h"
@@ -245,4 +246,215 @@ int runAdvancedRender(const juce::File& spec, const juce::File& out, double bpm)
     std::printf("%s", table.toRawUTF8());
     std::printf("%d renders -> %s\n", rendered, out.getFullPathName().toRawUTF8());
     return rendered > 0 ? 0 : 1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The plugin's own loudness for its 808 family (Bass808Processor::buildPrograms, BassPluginLevels.inc).
+//
+//   HPDG_Bass808Snapshot --plugin-levels <out.inc> [target dBFS, default -9]
+//     per Trap / Rap / Drill / Utility programme: two held notes (G1, C2) at 140 BPM through the whole plugin; the level
+//     is the RMS (L / R energy) of the first second of each note. The programme's Gain is raised to the target, but
+//     not past a peak of 0 dBFS before the master's soft ceiling (-1 dBFS for a preset without LIMIT), and not past the Gain knob's +6 dB. Writes the
+//     raises as rows of the .inc: they apply in this plugin only, HPDG's own bank is not touched.
+//   HPDG_Bass808Snapshot --plugin-levels-check [target]
+//     the programmes as shipped, measured the same way
+namespace
+{
+struct ProgramLevel
+{
+    double rmsDb = -120.0, peakDb = -120.0;
+};
+
+bool isLevelFamily(const juce::String& genre)
+{
+    return genre == "Trap" || genre == "Rap" || genre == "Drill" || genre == "Utility" || genre == "Trap / Drill";
+}
+
+// the level: G1 and C2 held; the peak: C1 - F2 at full velocity (a preset can peak on another note than it is levelled on)
+const std::vector<Note> kLevelPhrase { { 31, 0.0, 3.0 }, { 36, 5.0, 3.0 } };
+const std::vector<Note> kPeakPhrase { { 24, 0.0, 1.0 }, { 28, 1.25, 1.0 }, { 31, 2.5, 1.0 }, { 36, 3.75, 1.0 }, { 41, 5.0, 1.0 } };
+
+ProgramLevel measureProgram(const bbg::BassSettings& settings, const std::shared_ptr<const bbg::BassSample>& sample,
+                            const std::vector<Note>& phrase, float velocity)
+{
+    using namespace bbg;
+    constexpr double rate = 48000.0, bpm = 140.0;
+    constexpr int block = 256;
+    struct Host : juce::AudioPlayHead
+    {
+        juce::Optional<PositionInfo> getPosition() const override
+        {
+            PositionInfo info;
+            info.setBpm(140.0);
+            info.setTimeSignature(TimeSignature { 4, 4 });
+            return info;
+        }
+    } host;
+    Bass808Processor bass;
+    bass.setPlayHead(&host);
+    bass.setPlayConfigDetails(0, 2, rate, block);
+    if (sample != nullptr)
+        bass.setSampleDirect(sample);
+    bass.writeSettings(settings);
+    bass.prepareToPlay(rate, block);
+    const double samplesPerBeat = rate * 60.0 / bpm;
+    const int total = static_cast<int>((phrase.back().start + phrase.back().length + 0.5) * samplesPerBeat);
+    juce::AudioBuffer<float> all(2, total);
+    all.clear();
+    juce::AudioBuffer<float> buffer(2, block);
+    for (int start = 0; start < total; start += block)
+    {
+        const int n = std::min(block, total - start);
+        juce::MidiBuffer midi;
+        for (const auto& note : phrase)
+        {
+            const int on = static_cast<int>(note.start * samplesPerBeat), off = static_cast<int>((note.start + note.length) * samplesPerBeat);
+            if (off >= start && off < start + n)
+                midi.addEvent(juce::MidiMessage::noteOff(1, note.note), off - start);
+            if (on >= start && on < start + n)
+                midi.addEvent(juce::MidiMessage::noteOn(1, note.note, velocity), on - start);
+        }
+        buffer.setSize(2, n, false, false, true);
+        bass.processBlock(buffer, midi);
+        for (int c = 0; c < 2; ++c)
+            all.copyFrom(c, start, buffer, c, 0, n);
+    }
+    double energy = 0.0, peak = 0.0;
+    int count = 0;
+    for (const auto& note : phrase)
+    {
+        const int a = static_cast<int>(note.start * samplesPerBeat), b = std::min(total, a + static_cast<int>(rate));
+        for (int i = a; i < b; ++i)
+        {
+            const double l = all.getSample(0, i), r = all.getSample(1, i);
+            energy += 0.5 * (l * l + r * r);
+            ++count;
+        }
+    }
+    for (int i = 0; i < total; ++i)
+        peak = std::max(peak, static_cast<double>(std::max(std::abs(all.getSample(0, i)), std::abs(all.getSample(1, i)))));
+    ProgramLevel level;
+    level.rmsDb = 10.0 * std::log10(std::max(1.0e-12, energy / std::max(1, count)));
+    level.peakDb = 20.0 * std::log10(std::max(1.0e-9, peak));
+    return level;
+}
+} // namespace
+
+int runPluginLevels(const juce::File& outInc, double target)
+{
+    using namespace bbg;
+    constexpr double maxRaise = 9.0;
+    const auto raw = Bass808Processor::buildPrograms(false);
+    juce::String inc = "// HPDG 808 plugin levels (generated by HPDG_Bass808Snapshot --plugin-levels, target "
+                       + juce::String(target, 1) + " dBFS RMS). genre, name, dB added to the programme's Gain in this plugin only.\n";
+    juce::StringArray keys;
+    std::vector<double> afterRms;
+    int rows = 0;
+    std::printf("%-13s %-36s %6s %8s %8s %8s %8s %7s\n", "genre", "name", "gain", "rms was", "rms now", "peak now", "pre-peak", "raise");
+    for (const auto& program : raw)
+    {
+        const juce::String genre(program.genre), name(program.name);
+        if (!isLevelFamily(genre))
+            continue;
+        const auto key = genre + "|" + name;
+        if (keys.contains(key) || name.containsAnyOf("\"\\"))
+        {
+            std::fprintf(stderr, "Programme key is not unique or not plain: %s\n", key.toRawUTF8());
+            return 1;
+        }
+        keys.add(key);
+        const double base = juce::jlimit(-24.0, 6.0, static_cast<double>(program.settings.gainDb));
+        const auto play = [&](double raise)
+        {
+            auto s = program.settings;
+            s.gainDb = static_cast<float>(juce::jlimit(-24.0, 6.0, base + raise));
+            return measureProgram(s, program.sample, kLevelPhrase, 0.9f);
+        };
+        // the Gain comes after everything in the voice that depends on the level: the peak before the ceiling moves with it
+        auto open = program.settings;
+        open.masterLimit = false;
+        const double barePeak = measureProgram(open, program.sample, kPeakPhrase, 1.0f).peakDb;
+        const double room = (program.settings.masterLimit ? 0.0 : -1.0) - barePeak;
+        const auto was = play(0.0);
+        double raise = 0.0;
+        for (int pass = 0; pass < 8; ++pass)
+        {
+            const auto now = play(raise);
+            double next = std::min(raise + (target - now.rmsDb), room);
+            next = juce::jlimit(0.0, std::min(maxRaise, 6.0 - base), next);
+            if (std::abs(next - raise) < 0.05)
+            {
+                raise = next;
+                break;
+            }
+            raise = next;
+        }
+        raise = std::floor(raise * 10.0 + 0.001) / 10.0;
+        const auto now = play(raise);
+        afterRms.push_back(now.rmsDb);
+        std::printf("%-13s %-36s %6.1f %8.1f %8.1f %8.1f %8.1f %7.1f\n", genre.toRawUTF8(), name.toRawUTF8(), base, was.rmsDb, now.rmsDb,
+                    now.peakDb, barePeak + raise, raise);
+        if (raise >= 0.05)
+        {
+            inc << "{ \"" << genre << "\", \"" << name << "\", " << juce::String(raise, 1) << "f },\n";
+            ++rows;
+        }
+    }
+    std::sort(afterRms.begin(), afterRms.end());
+    if (!afterRms.empty())
+        std::printf("%d programmes, %d raised, rms after: min %.1f median %.1f max %.1f\n", static_cast<int>(afterRms.size()), rows,
+                    afterRms.front(), afterRms[afterRms.size() / 2], afterRms.back());
+    return outInc.replaceWithText(inc) ? 0 : 1;
+}
+
+int checkPluginLevels(double target)
+{
+    using namespace bbg;
+    int failures = 0;
+    const auto check = [&](bool ok, const juce::String& what)
+    {
+        std::printf("[%s] %s\n", ok ? "ok" : "FAIL", what.toRawUTF8());
+        if (!ok)
+            ++failures;
+    };
+    const auto& shipped = Bass808Processor::programs();
+    const auto raw = Bass808Processor::buildPrograms(false);
+    check(shipped.size() == raw.size(), "the level table adds and removes no programme");
+    bool names = shipped.size() == raw.size(), outside = true, below = true;
+    std::vector<double> rms;
+    int worstIndex = -1;
+    double worstPeak = -120.0;
+    for (size_t i = 0; names && i < shipped.size(); ++i)
+    {
+        names &= std::string(shipped[i].genre) == raw[i].genre && std::string(shipped[i].name) == raw[i].name;
+        if (!isLevelFamily(shipped[i].genre))
+            outside &= shipped[i].settings.gainDb == raw[i].settings.gainDb; // nothing outside the 808 family moves
+        else
+        {
+            // as played: the bank holds a few Gains over the knob's +6 dB, which the plugin clamps
+            below &= juce::jmin(6.0f, shipped[i].settings.gainDb) >= juce::jmin(6.0f, raw[i].settings.gainDb);
+            const auto level = measureProgram(shipped[i].settings, shipped[i].sample, kLevelPhrase, 0.9f);
+            const double peak = std::max(level.peakDb, measureProgram(shipped[i].settings, shipped[i].sample, kPeakPhrase, 1.0f).peakDb);
+            rms.push_back(level.rmsDb);
+            if (peak > worstPeak)
+            {
+                worstPeak = peak;
+                worstIndex = static_cast<int>(i);
+            }
+        }
+    }
+    check(names, "programme order and names are the raw list's");
+    check(outside, "every programme outside Trap / Rap / Drill / Utility keeps its Gain");
+    check(below, "an 808 programme's played Gain only goes up");
+    std::sort(rms.begin(), rms.end());
+    const double median = rms.empty() ? -120.0 : rms[rms.size() / 2];
+    const int near = static_cast<int>(std::count_if(rms.begin(), rms.end(), [&](double r) { return std::abs(r - target) <= 2.0; }));
+    std::printf("808 family: %d programmes, rms min %.1f median %.1f max %.1f, within 2 dB of %.1f: %d, loudest peak %.2f (%s)\n",
+                static_cast<int>(rms.size()), rms.empty() ? 0.0 : rms.front(), median, rms.empty() ? 0.0 : rms.back(), target, near, worstPeak,
+                worstIndex >= 0 ? shipped[static_cast<size_t>(worstIndex)].name : "-");
+    check(!rms.empty() && std::abs(median - target) <= 1.0, "the family's median level is the target within 1 dB");
+    check(!rms.empty() && near * 10 >= static_cast<int>(rms.size()) * 8, "at least 80 % of the family is within 2 dB of the target");
+    check(worstPeak <= -0.1, "no programme peaks over -0.1 dBFS");
+    std::printf("%s\n", failures == 0 ? "PASS" : "FAIL");
+    return failures == 0 ? 0 : 1;
 }

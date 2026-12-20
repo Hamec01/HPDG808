@@ -24,7 +24,7 @@ juce::AudioBuffer<float> BassExport::render(const BassSettings& settings, std::s
     const int total = static_cast<int>(kMaxSeconds * sampleRate);
     const bool sequence = settings.drawWaveEnabled && settings.drawnWave != nullptr && settings.drawnWave->duration() > 0.0;
     int releaseAt = !sequence && settings.sustain > 0.001f ? static_cast<int>(kHeldSeconds * sampleRate) : -1;
-    if (settings.engine == BassSettings::Advanced)
+    if (settings.engine == BassSettings::Advanced && !settings.synthInA()) // OSC A as the Classic sound ends as that does
     {
         // the Advanced amp envelope holds while the key is down: a layered patch (sample / reference frames) is
         // held for its material's length, any other held sound for kHeldSeconds; a sound without Sustain decays itself
@@ -39,7 +39,8 @@ juce::AudioBuffer<float> BassExport::render(const BassSettings& settings, std::s
     const int tailAfterEnd = static_cast<int>(0.3 * sampleRate); // the master's width and harmonics ring a little
     juce::AudioBuffer<float> out(2, total);
     out.clear();
-    std::vector<float> mono(block);
+    std::vector<float> mono(block), side(block);
+    const bool clipStereo = settings.engine == BassSettings::Advanced && settings.masterClipDb > 0.0f;
     engine.noteOn(note, 1.0f);
     int done = 0, quietSince = -1;
     while (done < total)
@@ -47,8 +48,9 @@ juce::AudioBuffer<float> BassExport::render(const BassSettings& settings, std::s
         int n = std::min(block, total - done);
         if (releaseAt > done && releaseAt < done + n)
             n = releaseAt - done; // the note off on its sample
-        engine.render(mono.data(), n);
-        master.process(mono.data(), out.getWritePointer(0, done), out.getWritePointer(1, done), n, settings);
+        if (clipStereo) std::fill_n(side.begin(), n, 0.0f);
+        engine.render(mono.data(), n, clipStereo ? side.data() : nullptr);
+        master.process(mono.data(), out.getWritePointer(0, done), out.getWritePointer(1, done), n, settings, clipStereo ? side.data() : nullptr);
         done += n;
         if (done == releaseAt)
             engine.noteOff(note);

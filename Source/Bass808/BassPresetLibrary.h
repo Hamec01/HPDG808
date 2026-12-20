@@ -19,12 +19,13 @@ inline juce::StringArray bassSectionParameterIds(int section)
         case 1: return { "smpLevel", "smpTune", "smpFine", "smpStretch", "smpStart", "smpEnd", "smpLoopStart",
                          "smpLoop", "smpFollow", "smpLock", "smpReverse", "smpInvert" };
         case 2: return { "synthLevel", "smpLevel", "handoff", "smpInvert", "oscBLevel", "oscBShape", "oscBDecay",
-                         "oscBSustain", "sub", "phantom" };
+                         "oscBSustain", "sub", "phantom", "hitDb", "dropDb", "dropMs", "tailSec" };
         case 3: return { "fltType", "cutoff", "reso", "fltKey", "fltEnv", "fltDecay", "vowel", "lfoRate",
                          "lfoSync", "lfoDepth", "lfoRetrig", "satModel", "satDrive", "satHarm", "satEvenOdd", "satMix", "phantom",
                          "lowCut" };
         case 4: return { "mSub", "mSubHz", "mFreq", "mWidth", "mLowGain", "mHarmType", "mHarm", "mHarmSide",
-                         "mDampen", "mThresh", "mDyn", "mRelease", "mLimit" };
+                         "mDampen", "mThresh", "mDyn", "mRelease", "mLimit", "mAttack", "mRatio", "mMakeup", "mMix",
+                         "mWeight", "mBody", "mPresence", "mClip" };
         default: return {};
     }
 }
