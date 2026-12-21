@@ -1,10 +1,10 @@
 {
   "product": "hpdg808",
-  "version": "1.2.0",
-  "title": "HPDG 808 1.2.0",
-  "notes": "HPDG 808 1.2.0: the new ADVANCED engine (three oscillators with unison, separate sub, two filters, four LFOs, 8-slot modulation matrix, mid FX, Mono Below), wavetable oscillator and sub harmonics, Low Cut, TRIO in the Standalone; 245 presets with new DnB Dancefloor, Liquid and Jump-Up, Memphis M808 and 48 layered Boom Bap sounds; exported one-shots end naturally, every factory preset peaks below 0 dBFS.",
+  "version": "1.3.0",
+  "title": "HPDG 808 1.3.0",
+  "notes": "HPDG 808 1.3.0: 58 new Drum & Bass, Trap and Techno basses and a rebuilt Dark Trap 808 set; Techno Driving; six Neurofunk Advanced basses; Warp (FM, Sync, Fold, PWM) on every oscillator; Punch, Drop / Tail, compressor, three-band EQ and clipper in MIX; 808 presets at library loudness; Advanced after Auto Draw; lighter on the CPU. Projects and presets from 1.0 - 1.2 still open.",
   "page": "https://hamloprod.org/en/vst/hpdg808",
-  "objectKey": "hpdg808/HPDG808_Setup_1.2.0.exe",
-  "sha256": "3b3585ce5efdde16aeb2638ac593616238a55e23434cf889e775bad10dd3fff5",
-  "size": 25666734
+  "objectKey": "hpdg808/HPDG808_Setup_1.3.0.exe",
+  "sha256": "f77e97c6f1d5eb1420581e5236ecc0ba323b8053454b70dd4b690fbce1323d31",
+  "size": 31084598
 }

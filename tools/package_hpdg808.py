@@ -33,10 +33,10 @@ agent = re.sub(r'Check: size (@SIZE@|\d+) bytes, SHA-256\n   `(@SHA@|[0-9a-f]{64
 assert str(size) in agent and digest in agent, 'SITE_AGENT.md: installer check line not found'
 (doc / 'SITE_AGENT.md').write_text(agent, encoding='utf-8')
 
-notes = ('HPDG 808 ' + version + ': Sound Library with search, filters and favorites; 35 section presets that change '
-         'one tab and keep the rest; OSC B harmonics for small speakers; Draw Wave; LOAD REF + AUTO DRAW rebuilds a '
-         'reference 808 as editable wave frames; SYNTH preview with PLAY and scrub; 12 new Trap / Drill voicings '
-         '(212 presets). Projects and presets from 1.0 sound exactly as before.')
+notes = ('HPDG 808 ' + version + ': 58 new Drum & Bass, Trap and Techno basses and a rebuilt Dark Trap 808 set; '
+         'Techno Driving; six Neurofunk Advanced basses; Warp (FM, Sync, Fold, PWM) on every oscillator; Punch, '
+         'Drop / Tail, compressor, three-band EQ and clipper in MIX; 808 presets at library loudness; Advanced after '
+         'Auto Draw; lighter on the CPU. Projects and presets from 1.0 - 1.2 still open.')
 assert len(notes) <= 600, len(notes)
 release = {'product': 'hpdg808', 'version': version, 'title': f'HPDG 808 {version}', 'notes': notes,
            'page': 'https://hamloprod.org/en/vst/hpdg808', 'objectKey': f'hpdg808/{installer.name}',
@@ -45,7 +45,7 @@ release = {'product': 'hpdg808', 'version': version, 'title': f'HPDG 808 {versio
 
 shutil.copy2(installer, dest / installer.name)
 (dest / (installer.name + '.sha256')).write_text(f'{digest}  {installer.name}\n', encoding='ascii')
-for name in ['SITE_AGENT.md', 'SITE_PAGE.md', 'RELEASE.txt', 'GUIDE_EN.html', 'release.json']:
+for name in ['SITE_AGENT.md', 'SITE_PAGE.md', 'RELEASE.txt', 'GUIDE_EN.html', 'release.json', f'SITE_AGENT_{version}.md', f'VERIFICATION_{version}.md']:
     shutil.copy2(doc / name, dest / name)
 for image in sorted((doc / 'images').glob('*.png')):
     shutil.copy2(image, dest / 'images' / image.name)
@@ -60,7 +60,7 @@ for name in ['SITE_AGENT.md', 'SITE_PAGE.md', 'RELEASE.txt', 'GUIDE_EN.html', 'r
     if name != 'SITE_AGENT.md':  # the handoff itself lists what must not be published
         for phrase in banned:
             assert phrase.lower() not in text.lower(), (name, phrase)
-for term in [version, '212', 'OSC B', 'AUTO DRAW', 'Sound Library']:
+for term in [version, 'Warp', 'OSC B', 'AUTO DRAW', 'Sound Library']:
     assert term in (dest / 'RELEASE.txt').read_text(encoding='utf-8'), term
 for name in ['hpdg808_library.png', 'hpdg808_autodraw.png', 'hpdg808_synth.png']:
     assert (dest / 'images' / name).exists(), name

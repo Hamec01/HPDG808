@@ -9,8 +9,8 @@ RELEASE.txt, GUIDE_EN.html and the screenshots.
 LOAD REF + AUTO DRAW (reference resynthesis), the SYNTH preview with PLAY / scrub, 12 new Trap / Drill voicings
 (212 presets). Projects and presets from 1.0 open and sound exactly as before.
 
-1. Take `HPDG808_Setup_1.1.0.exe` from this package. Check: size 23379834 bytes, SHA-256
-   `78d8d9de811f2a4c006f6865bd697aa9052ded96780b45a3fc53472869424097`.
+1. Take `HPDG808_Setup_1.1.0.exe` from this package. Check: size 31084598 bytes, SHA-256
+   `f77e97c6f1d5eb1420581e5236ecc0ba323b8053454b70dd4b690fbce1323d31`.
 2. Upload it to bucket `hamloprod-private` at `hpdg808/HPDG808_Setup_1.1.0.exe`. Leave the 1.0.2 file in place
    until the new download is verified; do not touch anything under `hpdg/`.
 3. Point the HPDG 808 release record at `release.json` 1.1.0 (version, title, notes, objectKey, sha256, size).
