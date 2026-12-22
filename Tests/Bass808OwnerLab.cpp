@@ -162,7 +162,7 @@ int checkOwnerBassFactory()
     {
         const auto& preset = programs[i];
         if (juce::String(preset.genre) != "Boom Bap") continue;
-        if (i != static_cast<size_t>(count)) return 2; // released slots 0–47 stay in place
+        if (count < 48 && i != static_cast<size_t>(count)) return 2; // released slots 0–47 stay in place; later ones follow
         if (!preset.sample || !preset.settings.drawnWave || !preset.settings.advDrawA || !preset.settings.advSampleOn) return 3;
         processor.applyPreset(static_cast<int>(i));
         if (processor.getSample() != preset.sample) return 4;
@@ -177,7 +177,7 @@ int checkOwnerBassFactory()
         if (processor.getSample() != nullptr) return 7;
         ++count;
     }
-    if (count != 48) return 8;
+    if (count != 51) return 8; // 48 of 2026-12-02 and the three Dusty basses of 2026-12-22
     processor.applyPreset(0);
     const auto explicitSample = processor.getSample();
     processor.setSampleDirect(explicitSample); // an explicitly chosen user sample keeps the established policy

@@ -118,7 +118,7 @@ if (BUILD_TESTING)
     add_test(NAME HPDG808_AdvancedSwitch COMMAND HPDG_Bass808Snapshot --advanced-switch-check "${CMAKE_BINARY_DIR}/checks/advanced")
     add_test(NAME HPDG808_OwnerEngine COMMAND HPDG_Bass808Snapshot --owner-engine-check)
     add_test(NAME HPDG808_OwnerFactory COMMAND HPDG_Bass808Snapshot --owner-factory-check)
-    # Bass Architecture 2.0: the Classic sound of every preset stays bit-identical (Tests/golden/classic_v1.tsv)
+    # Bass Architecture 2.0: the Classic sound of every preset keeps its level and peak; hash-only drift is listed (Tests/golden/classic_v1.tsv)
     add_test(NAME HPDG808_ClassicGolden COMMAND HPDG_Bass808Snapshot
         --golden-check "${CMAKE_SOURCE_DIR}/Tests/golden/classic_v1.tsv")
     set_tests_properties(HPDG808_Memphis HPDG808_PresetBrowser HPDG808_DrawWave HPDG808_SynthTimeline

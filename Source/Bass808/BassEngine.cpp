@@ -94,16 +94,16 @@ const std::optional<BassPresetFile>& ownerFactoryPatch(int id)
     // Built once while constructing the bank, before processing audio. Voices retain these immutable buffers.
     static const auto bank = []
     {
-        // ids 1-48: Boom Bap (Factory/BoomBap/BBnn); ids 101-199: Trap (Factory/Trap/TRnn, id = 100 + nn: drawn waves,
+        // ids 1-51: Boom Bap (Factory/BoomBap/BBnn; 49-51: three Dusty basses, 2026-12-22); ids 101-199: Trap (Factory/Trap/TRnn, id = 100 + nn: drawn waves,
         // no samples, 2026-12-20); ids 201-299: Techno (Factory/Techno/TCnn, id = 200 + nn: the Serum-built bank,
         // 2026-12-11, and drawn waves); ids 301-399: DnB (Factory/DnB/DNnn, id = 300 + nn: drawn waves, 2026-12-20)
         std::array<std::optional<BassPresetFile>, 399> result;
         for (int id = 1; id <= static_cast<int>(result.size()); ++id)
         {
-            if ((id > 48 && id <= 100) || id == 200 || id == 300)
+            if ((id > 51 && id <= 100) || id == 200 || id == 300)
                 continue;
-            const auto name = juce::String(id <= 48 ? "BB" : id < 200 ? "TR" : id < 300 ? "TC" : "DN")
-                            + juce::String(id <= 48 ? id : id % 100).paddedLeft('0', 2) + "_hpbass";
+            const auto name = juce::String(id <= 100 ? "BB" : id < 200 ? "TR" : id < 300 ? "TC" : "DN")
+                            + juce::String(id <= 100 ? id : id % 100).paddedLeft('0', 2) + "_hpbass";
             int bytes = 0;
             const auto* data = BassFactoryData::getNamedResource(name.toRawUTF8(), bytes);
             if (data != nullptr && bytes > 0) result[static_cast<size_t>(id - 1)] = readBassPresetData(data, static_cast<size_t>(bytes));
